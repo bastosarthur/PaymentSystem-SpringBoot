@@ -1,0 +1,87 @@
+package org.example.Entities;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
+
+@Entity
+@Table(name = "financial_ledger", schema = "payment_system")
+public class FinancialLedger {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int transactionId;
+
+    @OneToOne
+    @JoinColumn(name = "merchant_cnpj", updatable = false, nullable = false)
+    private Merchant merchant;
+
+    @Column(name = "type", updatable = false, nullable = false)
+    private String type;
+
+    @Column(name = "amount", nullable = false, updatable = false)
+    private BigDecimal amount;
+
+    @OneToOne
+    @JoinColumn(name = "payment_id", updatable = false)
+    private Payment payment;
+
+    @OneToOne
+    @JoinColumn(name = "withdraw_id", updatable = false)
+    private Withdrawn withdrawn;
+
+    @Generated(event = EventType.INSERT)
+    @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
+    private LocalDateTime createdAt;
+
+    public int getTransactionId() {
+        return transactionId;
+    }
+
+    public Merchant getMerchant() {
+        return merchant;
+    }
+
+    public void setMerchant(Merchant newMerchant) {
+        this.merchant = newMerchant;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String newType) {
+        this.type = newType;
+    }
+
+    public BigDecimal getAmount() {
+        return amount;
+    }
+
+    public void setAmount(BigDecimal newAmount) {
+        this.amount = newAmount;
+    }
+
+    public Payment getPayment() {
+        return payment;
+    }
+
+    public void setPayment(Payment newPayment) {
+        this.payment = newPayment;
+    }
+
+    public Withdrawn getWithdrawn() {
+        return withdrawn;
+    }
+
+    public void setWithdrawn(Withdrawn newWithdrawn) {
+        this.withdrawn = newWithdrawn;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+}

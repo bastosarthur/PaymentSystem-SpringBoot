@@ -1,0 +1,109 @@
+package org.example.Entities;
+
+import jakarta.persistence.*;
+import org.hibernate.generator.EventType;
+
+import org.hibernate.annotations.Generated;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "payment_requests", schema = "payment_system")
+public class PaymentRequest {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "pay_request_id", nullable = false, updatable = false)
+    private int payRequestId;
+
+    @Column(name = "status", length = 20, nullable = false)
+    private String status;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "recipient_cnpj",
+            referencedColumnName = "cnpj",
+            nullable = false,
+            updatable = false
+    )
+    private Merchant recipient;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "sender_id",
+            referencedColumnName = "id",
+            nullable = false,
+            updatable = false
+    )
+    private Customer sender;
+
+    @Column(name = "amount", updatable = false, nullable = false)
+    private BigDecimal amount;
+
+    @Generated(event = EventType.INSERT)
+    @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
+    private LocalDateTime createdAt;
+
+    @Generated(event = EventType.INSERT)
+    @Column(name = "expiration_date", nullable = false, updatable = false, insertable = false)
+    private LocalDateTime expirationDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "payment_id",
+            nullable = false,
+            updatable = false
+    )
+    private Payment payment;
+
+    protected PaymentRequest() {
+    }
+
+    public int GetPayRequestId() {
+        return payRequestId;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String newStatus) {
+        this.status = newStatus;
+    }
+
+    public Merchant getRecipient() {
+        return recipient;
+    }
+
+    public void setRecipient(Merchant newRecipient) {
+        this.recipient = newRecipient;
+    }
+
+    public Customer getSender() {
+        return sender;
+    }
+
+    public void setSender(Customer newSender) {
+        this.sender = newSender;
+    }
+
+    public BigDecimal getAmount() {
+        return amount;
+    }
+
+    public void setAmount(BigDecimal newAmount) {
+        this.amount = newAmount;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getExpirationDate() {
+        return expirationDate;
+    }
+}
+
+

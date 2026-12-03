@@ -1,0 +1,95 @@
+package org.example.Entities;
+
+import jakarta.persistence.*;
+import java.util.List;
+import java.math.BigDecimal;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "withdrawals", schema = "payment_system")
+public class Withdrawn {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int withdrawnId;
+
+    @Column(name = "status", nullable = false)
+    private String status;
+
+    @OneToOne
+    @JoinColumn(name = "merchant_cnpj", nullable = false, updatable = false)
+    private Merchant merchant;
+
+    @Column(name = "recipient_account", nullable = false, updatable = false)
+    private String recipientAccNumber;
+
+    @Column(name = "amount", nullable = false, updatable = false)
+    private BigDecimal amount;
+
+    @Generated(event = EventType.INSERT)
+    @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
+    private LocalDateTime createdAt;
+
+    @Generated(event = EventType.INSERT)
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
+    public int getWithdrawnId() {
+        return withdrawnId;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String newStatus) {
+        this.status = newStatus;
+    }
+
+    public Merchant getMerchant() {
+        return merchant;
+    }
+
+    public void setMerchant(Merchant newMerchant) {
+        this.merchant = newMerchant;
+    }
+
+    public String getAccNumber() {
+        return recipientAccNumber;
+    }
+
+    public void setAccNumber(String newAccNumber) {
+        this.recipientAccNumber = newAccNumber;
+    }
+
+    public BigDecimal getAmount() {
+        return amount;
+    }
+
+    public void setAmount(BigDecimal newAmount) {
+        this.amount = newAmount;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
+    }
+
+    public void setCompletedAt(LocalDateTime newCompletedAt) {
+        this.completedAt = newCompletedAt;
+    }
+
+
+
+
+
+
+
+
+
+}

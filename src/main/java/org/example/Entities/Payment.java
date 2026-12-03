@@ -1,0 +1,65 @@
+package org.example.Entities;
+
+import jakarta.persistence.*;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "payments", schema = "payment_system")
+public class Payment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int paymentId;
+
+    @OneToMany(mappedBy = "payment")
+    private List<PaymentRequest> paymentRequests = new ArrayList<>();
+
+    @Column(name = "status", nullable = false, length = 20)
+    private String status;
+
+    @Generated(event = EventType.INSERT)
+    @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "completed_at", nullable = false)
+    private LocalDateTime completedAt;
+
+    public int getPaymentId() {
+        return paymentId;
+    }
+
+    public void setPaymentId(int newPaymentId) {
+        this.paymentId = newPaymentId;
+    }
+
+    public List<PaymentRequest> getPaymentRequestList() {
+        return paymentRequests;
+    }
+
+    public void setPaymentRequest(List<PaymentRequest> newPaymentRequestList) {
+        this.paymentRequests = newPaymentRequestList;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String newStatus) {
+        this.status = newStatus;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
+    }
+
+
+}
