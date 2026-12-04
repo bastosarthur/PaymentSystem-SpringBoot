@@ -12,6 +12,7 @@ public class Withdrawn {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "withdraw_id")
     private int withdrawnId;
 
     @Column(name = "status", nullable = false)

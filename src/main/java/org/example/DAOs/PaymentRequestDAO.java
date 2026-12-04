@@ -38,8 +38,8 @@ public class PaymentRequestDAO {
         return session.createNativeQuery("""
                         SELECT DISTINCT pr.*
                         FROM payment_system.payment_requests pr
-                        WHERE payment_system.payment_requests.sender_id = :id
-                        ORDER BY created_at DESC
+                        WHERE pr.sender_id = :id
+                        ORDER BY pay_request_id DESC
                         """, PaymentRequest.class)
                 .setParameter("id", id)
                 .getResultList();

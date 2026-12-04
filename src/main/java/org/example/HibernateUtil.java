@@ -7,7 +7,7 @@ public class HibernateUtil {
 
     private static SessionFactory buildSessionFactory() {
 
-        String url = System.getenv("DB_URL");
+        String url = System.getenv("DB_URL_PAY_SYSTEM");
         String username = System.getenv("DB_USERNAME");
         String password = System.getenv("DB_PASSWORD");
 

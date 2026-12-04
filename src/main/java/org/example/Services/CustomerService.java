@@ -27,7 +27,7 @@ public class CustomerService {
 
     public void registerCustomer(CustomerRegistRequest request) {
         if (request == null ||
-                request.getId() == null || request.getId().isBlank() ||
+                request.getCustomerId() == null || request.getCustomerId().isBlank() ||
                 request.getType() == null || request.getType().isBlank() ||
                 request.getName() == null || request.getName().isBlank() ||
                 request.getEmail() == null || request.getEmail().isBlank() ||
@@ -41,11 +41,11 @@ public class CustomerService {
         }
 
         if (request.getType().equalsIgnoreCase("PERSON") &&
-                !request.getId().matches("^\\d{11}$")) {
+                !request.getCustomerId().matches("^\\d{11}$")) {
             throw new BadRequestException("Invalid CPF format. Must have 11 digits.");
         }
         if (request.getType().equalsIgnoreCase("BUSINESS") &&
-                !request.getId().matches("^\\d{14}$")) {
+                !request.getCustomerId().matches("^\\d{14}$")) {
             throw new BadRequestException("Invalid CNPJ format. Must have 14 digits.");
         }
         if (!request.getPassword().matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,72}$")) {
@@ -56,15 +56,15 @@ public class CustomerService {
         }
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Customer tryCustomer = session.find(Customer.class, request.getId());
+            Customer tryCustomer = session.find(Customer.class, request.getCustomerId());
             if (tryCustomer != null) {
                 throw new ResourceAlreadyRegisteredException("Customer already registered.");
             }
             Transaction transaction = session.beginTransaction();
             Customer newCustomer = new Customer(
-                    request.getId(), request.getType(), request.getName(), request.getEmail(), request.getPhone());
+                    request.getCustomerId(), request.getType(), request.getName(), request.getEmail(), request.getPhone());
             String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
-            CustomerCredentials credentials = new CustomerCredentials(request.getId(), hashedPassword);
+            CustomerCredentials credentials = new CustomerCredentials(request.getCustomerId(), hashedPassword);
             try {
                 customerDAO.persistCustomer(session, newCustomer);
                 session.flush();
@@ -96,6 +96,24 @@ public class CustomerService {
                 }
                 throw exception;
             }
+        }
+    }
+
+    public CustomerResponse customerLogin(CustomerLoginRequest request) {
+        if (request == null || request.getId() == null || request.getId().isBlank() ||
+                request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new BadRequestException("All fields are required for login.");
+        }
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            CustomerCredentials tryCustomer = customerDAO.customerLogin(session, request.getId());
+            if (tryCustomer == null || !BCrypt.checkpw(request.getPassword(), tryCustomer.getPassword())) {
+                throw new BadRequestException("Wrong credentials. Please try again.");
+            }
+
+            Customer customer = session.find(Customer.class, request.getId());
+            return new CustomerResponse(customer.getId(), customer.getType(),
+                    customer.getName(), customer.getEmail(), customer.getPhone(), customer.getCreatedAt());
         }
     }
 }

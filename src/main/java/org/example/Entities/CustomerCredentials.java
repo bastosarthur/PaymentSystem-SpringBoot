@@ -10,14 +10,14 @@ import org.hibernate.generator.EventType;
 public class CustomerCredentials {
 
     @Id
-    @Column(name = "customer_id", updatable = false, insertable = false, length = 14)
+    @Column(name = "customer_id", updatable = false, length = 14)
     private String customerId;
 
     @Column(name = "customer_password", nullable = false, length = 60)
     private String password;
 
     @Generated(event = EventType.INSERT)
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", insertable = false, nullable = false)
     private LocalDateTime updatedAt;
 
     protected CustomerCredentials() {}
