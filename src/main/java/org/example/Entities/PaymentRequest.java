@@ -42,6 +42,9 @@ public class PaymentRequest {
     @Column(name = "amount", updatable = false, nullable = false)
     private BigDecimal amount;
 
+    @Column(name = "payment_method", updatable = false, nullable = false, length = 20)
+    private String paymentMethod;
+
     @Generated(event = EventType.INSERT)
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
     private LocalDateTime createdAt;
