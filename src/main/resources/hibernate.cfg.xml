@@ -33,6 +33,8 @@
         <mapping class="org.example.Entities.PaymentRequest"/>
         <mapping class="org.example.Entities.FinancialLedger"/>
         <mapping class="org.example.Entities.MerchantAccount"/>
+        <mapping class="org.example.Entities.CustomerCredentials"/>
+        <mapping class="org.example.Entities.MerchantCredentials"/>
 
     </session-factory>
 </hibernate-configuration>

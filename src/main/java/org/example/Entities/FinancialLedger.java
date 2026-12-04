@@ -3,7 +3,6 @@ package org.example.Entities;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
@@ -15,7 +14,7 @@ public class FinancialLedger {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int transactionId;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "merchant_cnpj", updatable = false, nullable = false)
     private Merchant merchant;
 
@@ -25,11 +24,11 @@ public class FinancialLedger {
     @Column(name = "amount", nullable = false, updatable = false)
     private BigDecimal amount;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "payment_id", updatable = false)
     private Payment payment;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "withdraw_id", updatable = false)
     private Withdrawn withdrawn;
 

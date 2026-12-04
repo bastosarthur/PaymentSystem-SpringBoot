@@ -202,6 +202,54 @@ public class PaymentDAO {
                 .getSingleResultOrNull();
     }
 
+    public BigDecimal sumFailedPayments(Session session) {
+        return session.createQuery("""
+                        SELECT SUM(r.amount)
+                        FROM Payment p
+                        JOIN PaymentRequest r
+                        on p.paymentId = r.payment.paymentId
+                        WHERE p.status = :pstatus
+                        AND r.status = :rstatus
+                        AND r.payRequestId = (
+                            SELECT MAX(r2.payRequestId)
+                            FROM PaymentRequest r2
+                            WHERE r2.payment = p
+                            AND r2.status = :rstatus)
+                        """, BigDecimal.class)
+                .setParameter("pstatus", "FAILED")
+                .setParameter("rstatus", "EXPIRED")
+                .getSingleResultOrNull();
+    }
+
+    public BigDecimal avgFailedPayments(Session session) {
+        return session.createQuery("""
+                        SELECT AVG(r.amount)
+                        FROM Payment p
+                        JOIN p.paymentRequests r
+                        WHERE p.status = :pstatus
+                        AND r.status = :rstatus
+                        AND r.payRequestId = (
+                            SELECT MAX(r2.payRequestId)
+                            FROM PaymentRequest r2
+                            WHERE r2.payment = p
+                            AND r2.status = :rstatus)
+                        """, BigDecimal.class)
+                .setParameter("pstatus", "FAILED")
+                .setParameter("rstatus", "EXPIRED")
+                .getSingleResultOrNull();
+    }
+
+    public List<Object[]> paymentPercentageByStatus(Session session) {
+        return session.createNativeQuery("""
+                        SELECT
+                            status,
+                            COUNT(*) * 100 / SUM(COUNT(*)) OVER () as percentage
+                        FROM payment_system.payments
+                        GROUP BY status
+                        """, Object[].class)
+                .getResultList();
+    }
+
 
 
 

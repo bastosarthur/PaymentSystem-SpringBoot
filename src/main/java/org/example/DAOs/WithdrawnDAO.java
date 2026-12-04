@@ -57,4 +57,42 @@ public class WithdrawnDAO {
                 .setParameter("date", date)
                 .getResultList();
     }
+
+    public BigDecimal avgMerchantWithdrawnByStatus(Session session, String cnpj, String status) {
+        return session.createQuery("""
+                    SELECT AVG(amount)
+                    FROM Withdrawn
+                    WHERE status = :status
+                    AND merchant.cnpj = :cnpj
+                    """, BigDecimal.class)
+                .setParameter("status", status)
+                .setParameter("cnpj", cnpj)
+                .getSingleResultOrNull();
+    }
+
+    public BigDecimal sumMerchantWithdrawnByStatus(Session session, String cnpj, String status) {
+        return session.createQuery("""
+                    SELECT SUM(amount)
+                    FROM Withdrawn
+                    WHERE status = :status
+                    AND merchant.cnpj = :cnpj
+                    """, BigDecimal.class)
+                .setParameter("status", status)
+                .setParameter("cnpj", cnpj)
+                .getSingleResultOrNull();
+    }
+
+    public BigDecimal sumAllWithdrawalsByStatus(Session session, String status) {
+        return session.createQuery("""
+                    SELECT SUM(amount)
+                    FROM Withdrawn
+                    WHERE status = :status
+                    """, BigDecimal.class)
+                .setParameter("status", status)
+                .getSingleResultOrNull();
+    }
+
+
+
+
 }

@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 public class MerchantAccount {
 
     @Id
+    @OneToOne
     @JoinColumn(name = "cnpj", nullable = false, updatable = false)
     private Merchant merchant;
 
@@ -16,6 +17,14 @@ public class MerchantAccount {
 
     @Column(name = "pending_balance", nullable = false)
     private BigDecimal pendingBalance;
+
+    protected MerchantAccount() {}
+
+    public MerchantAccount(Merchant merchant) {
+        this.merchant = merchant;
+        this.availableBalance = BigDecimal.ZERO;
+        this.pendingBalance = BigDecimal.ZERO;
+    }
 
     public Merchant getMerchant() {
         return merchant;

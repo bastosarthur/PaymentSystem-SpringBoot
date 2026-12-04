@@ -85,7 +85,6 @@ public class PaymentRequestDAO {
                         FROM PaymentRequest
                         WHERE recipient.cnpj = :cnpj
                         AND status = :status
-                        GROUP BY status
                         ORDER BY payRequestId DESC
                         """, PaymentRequest.class)
                 .setParameter("cnpj", cnpj)
@@ -102,6 +101,17 @@ public class PaymentRequestDAO {
                         """, PaymentRequest.class)
                 .setParameter("cnpj", cnpj)
                 .setParameter("date", date)
+                .getResultList();
+    }
+
+    public List<Object[]> payRequestPercentByStatus(Session session) {
+        return session.createNativeQuery("""
+                        SELECT
+                            status,
+                            COUNT(*) * 100.0 / SUM(COUNT(*)) OVER () AS percentage
+                        FROM payment_system.payment_requests
+                        GROUP BY status
+                        """, Object[].class)
                 .getResultList();
     }
 }

@@ -1,7 +1,6 @@
 package org.example.Entities;
 
 import jakarta.persistence.*;
-import java.util.List;
 import java.math.BigDecimal;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
@@ -18,7 +17,7 @@ public class Withdrawn {
     @Column(name = "status", nullable = false)
     private String status;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "merchant_cnpj", nullable = false, updatable = false)
     private Merchant merchant;
 
@@ -32,7 +31,6 @@ public class Withdrawn {
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
     private LocalDateTime createdAt;
 
-    @Generated(event = EventType.INSERT)
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
@@ -83,13 +81,4 @@ public class Withdrawn {
     public void setCompletedAt(LocalDateTime newCompletedAt) {
         this.completedAt = newCompletedAt;
     }
-
-
-
-
-
-
-
-
-
 }
