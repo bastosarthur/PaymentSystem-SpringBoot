@@ -5,6 +5,7 @@ import org.hibernate.Session;
 import org.springframework.stereotype.Repository;
 import jakarta.annotation.PostConstruct;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 public class WithdrawnDAO {
@@ -22,12 +23,37 @@ public class WithdrawnDAO {
         return session.find(Withdrawn.class, withdrawnId);
     }
 
-    public List<Withdrawn> allMerchantWithdrawns(Session session, String cnpj) {
+    public List<Withdrawn> allMerchantWithdraws(Session session, String cnpj) {
         return session.createQuery("""
                     FROM Withdrawn
                     WHERE merchant.cnpj = :cnpj
+                    ORDER BY withdrawnId DESC
                     """, Withdrawn.class)
                 .setParameter("cnpj", cnpj)
+                .getResultList();
+    }
+
+    public List<Withdrawn> merchantWithdrawsByStatus(Session session, String cnpj, String status) {
+        return session.createQuery("""
+                    FROM Withdrawn
+                    WHERE merchant.cnpj = :cnpj
+                    AND status = :status
+                    ORDER BY withdrawnId DESC
+                    """, Withdrawn.class)
+                .setParameter("cnpj", cnpj)
+                .setParameter("status", status)
+                .getResultList();
+    }
+
+    public List<Withdrawn> merchantWithdrawsByDate(Session session, String cnpj, LocalDate date) {
+        return session.createQuery("""
+                    FROM Withdrawn
+                    WHERE merchant.cnpj = :cnpj
+                    AND DATE(createdAt) = :date
+                    ORDER BY createdAt DESC
+                    """, Withdrawn.class)
+                .setParameter("cnpj", cnpj)
+                .setParameter("date", date)
                 .getResultList();
     }
 }

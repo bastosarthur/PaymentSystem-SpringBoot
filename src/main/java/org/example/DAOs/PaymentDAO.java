@@ -5,6 +5,9 @@ import org.springframework.stereotype.Repository;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -34,6 +37,32 @@ public class PaymentDAO {
                 .getResultList();
     }
 
+    public List<Payment> customerPaymentsByStatus(Session session, String senderId, String status) {
+        return session.createQuery("""
+                        SELECT DISTINCT p
+                        FROM Payment p 
+                        JOIN p.paymentRequests r 
+                        ON r.sender.id = :id
+                        WHERE p.status = :status
+                        """, Payment.class)
+                .setParameter("id", senderId)
+                .setParameter("status", status)
+                .getResultList();
+    }
+
+    public List<Payment> customerPaymentsByDate(Session session, String senderId, LocalDate date) {
+        return session.createQuery("""
+                        SELECT DISTINCT p
+                        FROM Payment p 
+                        JOIN p.paymentRequests r 
+                        ON r.sender.id = :id 
+                        WHERE DATE(p.createdAt) = :date
+                        """, Payment.class)
+                .setParameter("id", senderId)
+                .setParameter("date", date)
+                .getResultList();
+    }
+
     /*
     public List<Payment> allCustomerPayments(Session session, String senderId) {
     return session.createNativeQuery("""
@@ -60,6 +89,118 @@ public class PaymentDAO {
                 .getResultList();
     }
 
+    public List<Payment> merchantPaymentsByDate(Session session, String cnpj, LocalDate date) {
+        return session.createNativeQuery("""
+                        SELECT DISTINCT p.*
+                        FROM payment_system.payments p
+                        JOIN payment_system.payment_requests r
+                        ON p.payment_id = r.payment_id
+                        WHERE r.recipient_cnpj = :cnpj
+                        AND DATE(p.created_at) = :date
+                        """, Payment.class)
+                .setParameter("cnpj", cnpj)
+                .setParameter("date", date)
+                .getResultList();
+    }
+
+    public List<Payment> merchantPaymentByStatus(Session session, String cnpj, String status) {
+        return session.createQuery("""
+                        SELECT DISTINCT p
+                        FROM Payment p
+                        JOIN PaymentRequest r
+                        ON p.paymentId = r.payment.paymentId
+                        WHERE r.recipient.cnpj = :cnpj
+                        AND p.status = :status
+                        """, Payment.class)
+                .setParameter("cnpj", cnpj)
+                .setParameter("status", status)
+                .getResultList();
+    }
+
+    public long countAllPayments(Session session) {
+        return session.createQuery("""
+                        SELECT COUNT(p)
+                        FROM Payment p
+                        """, Long.class)
+                .getSingleResult();
+    }
+
+    public long countPaymentsByStatus(Session session, String status) {
+        return session.createQuery("""
+                        SELECT COUNT(p)
+                        FROM Payment p 
+                        WHERE status = :status
+                        """, Long.class)
+                .getSingleResult();
+    }
+
+    public BigDecimal sumCompletedPayments(Session session) {
+        return session.createQuery("""
+                        SELECT SUM(r.amount)
+                        FROM Payment p
+                        JOIN PaymentRequest r
+                        ON p.paymentId = r.payment.paymentId
+                        WHERE r.status = :rstatus
+                        AND p.status = :pstatus
+                        """, BigDecimal.class)
+                .setParameter("rstatus", "PAID")
+                .setParameter("pstatus", "APPROVED")
+                .getSingleResultOrNull();
+    }
+
+    public BigDecimal avgCompletedPayment(Session session) {
+        return session.createQuery("""
+                        SELECT AVG(r.amount)
+                        FROM Payment p
+                        JOIN PaymentRequest r
+                        ON p.paymentId = r.payment.paymentId
+                        WHERE r.status = :rstatus
+                        AND p.status = :pstatus
+                        """, BigDecimal.class)
+                .setParameter("rstatus", "PAID")
+                .setParameter("pstatus", "APPROVED")
+                .getSingleResultOrNull();
+    }
+
+    public BigDecimal sumPendingPayments(Session session) {
+        return session.createQuery("""
+                        SELECT SUM(r.amount)
+                        FROM Payment p
+                        JOIN PaymentRequest r
+                        ON p.paymentId = r.payment.paymentId
+                        WHERE p.status = :pstatus
+                        AND r.status = :rstatus
+                        AND r.payRequestId = (
+                            SELECT MAX(r2.payRequestId)
+                            FROM PaymentRequest r2
+                            WHERE r2.payment = p
+                            AND r2.status = :rstatus
+                            )
+                        """, BigDecimal.class)
+                .setParameter("pstatus", "PENDING")
+                .setParameter("rstatus", "PENDING")
+                .getSingleResultOrNull();
+    }
+
+    public BigDecimal avgPendingPayments(Session session) {
+        return session.createQuery("""
+                        SELECT AVG(r.amount)
+                        FROM Payment p
+                        JOIN PaymentRequest r
+                        ON p.paymentId = r.payment.paymentId
+                        WHERE p.status = :pstatus
+                        AND r.status = :rstatus
+                        AND r.payRequestId = (
+                            SELECT MAX(r2.payRequestId)
+                            FROM PaymentRequest r2
+                            WHERE r2.payment = p
+                            AND r2.status = :rstatus
+                            )
+                        """, BigDecimal.class)
+                .setParameter("pstatus", "PENDING")
+                .setParameter("rstatus", "PENDING")
+                .getSingleResultOrNull();
+    }
 
 
 
