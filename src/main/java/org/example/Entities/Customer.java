@@ -31,6 +31,14 @@ public class Customer {
 
     protected Customer() {}
 
+    public Customer(String id, String type, String name, String email, String phone) {
+        this.id = id;
+        this.type = type.toUpperCase();
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+    }
+
     public String getId() {
         return id;
     }

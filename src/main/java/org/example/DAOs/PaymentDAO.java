@@ -148,7 +148,7 @@ public class PaymentDAO {
                 .getSingleResultOrNull();
     }
 
-    public BigDecimal avgCompletedPayment(Session session) {
+    public BigDecimal avgCompletedPayments(Session session) {
         return session.createQuery("""
                         SELECT AVG(r.amount)
                         FROM Payment p
