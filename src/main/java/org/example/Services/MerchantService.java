@@ -110,7 +110,6 @@ public class MerchantService {
                 request.getPassword() == null || request.getPassword().isBlank()) {
             throw new BadRequestException("Wrong credentials. Please try again.");
         }
-
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
             Merchant tryMerchant = merchantDAO.findMerchantByEmail(session, request.getEmail());

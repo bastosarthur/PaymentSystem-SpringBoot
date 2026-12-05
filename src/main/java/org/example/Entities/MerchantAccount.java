@@ -9,7 +9,7 @@ public class MerchantAccount {
 
     @Id
     @OneToOne
-    @JoinColumn(name = "merchant_id", nullable = false, updatable = false)
+    @JoinColumn(name = "merchant_id")
     private Merchant merchant;
 
     @Column(name = "available_balance", nullable = false)

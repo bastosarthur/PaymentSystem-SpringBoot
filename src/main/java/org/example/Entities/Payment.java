@@ -20,6 +20,7 @@ public class Payment {
     @OneToMany(mappedBy = "payment")
     private List<PaymentRequest> paymentRequests = new ArrayList<>();
 
+    @Generated(event = EventType.INSERT)
     @Column(name = "status", nullable = false, length = 20)
     private String status;
 
@@ -31,6 +32,11 @@ public class Payment {
     private LocalDateTime completedAt;
 
     protected Payment() {}
+
+    public Payment(PaymentRequest paymentRequest) {
+        this.paymentRequests.add(paymentRequest);
+        paymentRequest.setPayment(this);
+    }
 
     public Long getPaymentId() {
         return paymentId;
@@ -44,8 +50,9 @@ public class Payment {
         return paymentRequests;
     }
 
-    public void setPaymentRequest(List<PaymentRequest> newPaymentRequestList) {
-        this.paymentRequests = newPaymentRequestList;
+    public void addPaymentRequest(PaymentRequest newPaymentRequest) {
+        this.paymentRequests.add(newPaymentRequest);
+        newPaymentRequest.setPayment(this);
     }
 
     public String getStatus() {

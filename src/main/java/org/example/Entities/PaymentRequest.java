@@ -16,8 +16,9 @@ public class PaymentRequest {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "pay_request_id", nullable = false, updatable = false)
-    private int payRequestId;
+    private Long payRequestId;
 
+    @Generated(event = EventType.INSERT)
     @Column(name = "status", length = 20, nullable = false)
     private String status;
 
@@ -64,7 +65,14 @@ public class PaymentRequest {
     protected PaymentRequest() {
     }
 
-    public int GetPayRequestId() {
+    public PaymentRequest(Merchant recipient, Customer sender, BigDecimal amount, String paymentMethod) {
+        this.recipient = recipient;
+        this.sender = sender;
+        this.amount = amount;
+        this.paymentMethod = paymentMethod.toUpperCase();
+    }
+
+    public Long getPayRequestId() {
         return payRequestId;
     }
 
@@ -106,6 +114,10 @@ public class PaymentRequest {
 
     public LocalDateTime getExpirationDate() {
         return expirationDate;
+    }
+
+    public void setPayment(Payment payment) {
+        this.payment = payment;
     }
 }
 
