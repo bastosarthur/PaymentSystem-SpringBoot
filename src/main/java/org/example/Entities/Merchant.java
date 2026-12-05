@@ -29,6 +29,16 @@ public class Merchant {
     @Column(name = "created_at", updatable = false, insertable = false, nullable = false)
     private LocalDateTime createdAt;
 
+    protected Merchant() {}
+
+    public Merchant(String cnpj, String name, String email, String phone, String accountNumber) {
+        this.cnpj = cnpj;
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+        this.accountNumber = accountNumber;
+    }
+
     public String getCnpj() {
         return cnpj;
     }

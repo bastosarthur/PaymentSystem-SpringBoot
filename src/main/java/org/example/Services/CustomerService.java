@@ -48,8 +48,10 @@ public class CustomerService {
                 !request.getCustomerId().matches("^\\d{14}$")) {
             throw new BadRequestException("Invalid CNPJ format. Must have 14 digits.");
         }
-        if (!request.getPassword().matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,72}$")) {
-            throw new BadRequestException("Invalid password format.");
+        if (!request.getPassword().matches("^(?=.*[A-Z])\\\\S{8,72}$")) {
+            throw new BadRequestException("Invalid password format."); // 8+ digits letter or numbers, no space
+                                                        // at least 1 UPPERCASE letter, special symbols allowed
+                                                        // but not required
         }
         if (!request.getEmail().matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
             throw new BadRequestException("Invalid email format.");
@@ -58,7 +60,7 @@ public class CustomerService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Customer tryCustomer = session.find(Customer.class, request.getCustomerId());
             if (tryCustomer != null) {
-                throw new ResourceAlreadyRegisteredException("Customer already registered.");
+                throw new ResourceAlreadyRegisteredException("Error. Customer already registered.");
             }
             Transaction transaction = session.beginTransaction();
             Customer newCustomer = new Customer(
@@ -77,13 +79,13 @@ public class CustomerService {
                         if (transaction.isActive()) {
                             transaction.rollback();
                         }
-                        throw new ResourceAlreadyRegisteredException("Email already registered.");
+                        throw new ResourceAlreadyRegisteredException("Error. Email already registered.");
                     }
                     if (exception.getConstraintName().contains("unique_customer_phone")) {
                         if (transaction.isActive()) {
                             transaction.rollback();
                         }
-                        throw new ResourceAlreadyRegisteredException("Phone already registered.");
+                        throw new ResourceAlreadyRegisteredException("Error. Phone already registered.");
                     }
                 }
                 if (transaction.isActive()) {
@@ -102,7 +104,7 @@ public class CustomerService {
     public CustomerResponse customerLogin(CustomerLoginRequest request) {
         if (request == null || request.getId() == null || request.getId().isBlank() ||
                 request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new BadRequestException("All fields are required for login.");
+            throw new BadRequestException("Wrong credentials. Please try again.");
         }
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {

@@ -1,6 +1,8 @@
 package org.example.DAOs;
 
 import org.example.Entities.Merchant;
+import org.example.Entities.MerchantAccount;
+import org.example.Entities.MerchantCredentials;
 import org.springframework.stereotype.Repository;
 import jakarta.annotation.PostConstruct;
 
@@ -16,6 +18,14 @@ public class MerchantDAO {
 
     public void persistMerchant(Session session, Merchant merchant) {
         session.persist(merchant);
+    }
+
+    public void persistMerchantCredentials(Session session, MerchantCredentials credentials) {
+        session.persist(credentials);
+    }
+
+    public void persistMerchantAccount(Session session, MerchantAccount account) {
+        session.persist(account);
     }
 
     public Merchant findMerchant(Session session, String cnpj) {
