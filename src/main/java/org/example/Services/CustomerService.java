@@ -120,7 +120,7 @@ public class CustomerService {
         }
     }
 
-    public CustomerResponse customerLogin(CustomerLoginRequest request) {
+    public CustomerLoginResponse customerLogin(CustomerLoginRequest request) {
         if (request == null || request.getEmail() == null || request.getEmail().isBlank() ||
                 request.getPassword() == null || request.getPassword().isBlank()) {
             throw new BadRequestException("Wrong credentials. Please try again.");
@@ -137,7 +137,7 @@ public class CustomerService {
                 throw new BadRequestException("Wrong credentials. Please try again.");
             }
 
-            CustomerResponse response = new CustomerResponse(tryCustomer.getCustomerId(), tryCustomer.getType(),
+            CustomerLoginResponse response = new CustomerLoginResponse(tryCustomer.getCustomerId(), tryCustomer.getType(),
                     tryCustomer.getName(), tryCustomer.getEmail(), tryCustomer.getPhone(), tryCustomer.getCreatedAt());
             if (tryCustomer.getType().equalsIgnoreCase("PERSON")) {
                 response.setCpf(tryCustomer.getCpf());

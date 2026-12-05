@@ -31,4 +31,12 @@ public class MerchantController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body("Merchant registered successfully");
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<MerchantLoginResponse> merchantLogin(@RequestBody MerchantLoginRequest request) {
+
+        MerchantLoginResponse response = merchantService.merchantLogin(request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
 }

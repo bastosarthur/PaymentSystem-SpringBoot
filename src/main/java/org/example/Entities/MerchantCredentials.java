@@ -10,7 +10,7 @@ import org.hibernate.generator.EventType;
 public class MerchantCredentials {
 
     @Id
-    @Column(name = "merchant_id", updatable = false, length = 14)
+    @Column(name = "merchant_id", updatable = false)
     private Long merchantId;
 
     @Column(name = "merchant_password", nullable = false, length = 60)

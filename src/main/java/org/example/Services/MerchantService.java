@@ -52,19 +52,19 @@ public class MerchantService {
         }
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Merchant tryMerchant = merchantDAO.findMerchant(session, request.getCnpj());
+            Merchant tryMerchant = merchantDAO.findMerchantByCnpj(session, request.getCnpj());
             if (tryMerchant != null) {
-                throw new ResourceAlreadyRegisteredException("Error. Merchant already registered.");
+                throw new ResourceAlreadyRegisteredException("Error. CNPJ already registered.");
             }
             Transaction transaction = session.beginTransaction();
             Merchant merchant = new Merchant(request.getCnpj(), request.getName(), request.getEmail(),
                     request.getPhone(), request.getAccNumber());
             String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
-            MerchantCredentials credentials = new MerchantCredentials(merchant.getMerchantId(), hashedPassword);
-            MerchantAccount merchantAccount = new MerchantAccount(merchant);
             try {
                 merchantDAO.persistMerchant(session, merchant);
                 session.flush();
+                MerchantCredentials credentials = new MerchantCredentials(merchant.getMerchantId(), hashedPassword);
+                MerchantAccount merchantAccount = new MerchantAccount(merchant);
                 merchantDAO.persistMerchantCredentials(session, credentials);
                 merchantDAO.persistMerchantAccount(session, merchantAccount);
                 transaction.commit();
@@ -100,7 +100,31 @@ public class MerchantService {
                 if (transaction.isActive()) {
                     transaction.rollback();
                 }
+                throw exception;
             }
+        }
+    }
+
+    public MerchantLoginResponse merchantLogin(MerchantLoginRequest request) {
+        if (request.getEmail() == null || request.getEmail().isBlank() ||
+                request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new BadRequestException("Wrong credentials. Please try again.");
+        }
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
+            Merchant tryMerchant = merchantDAO.findMerchantByEmail(session, request.getEmail());
+            if (tryMerchant == null) {
+                throw new BadRequestException("Wrong credentials. Please try again.");
+            }
+            MerchantCredentials credentials = merchantDAO.merchantLogin(session, tryMerchant.getMerchantId());
+            if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
+                throw new BadRequestException("Wrong credentials. Please try again.");
+            }
+
+            return new MerchantLoginResponse(
+                    tryMerchant.getMerchantId(), tryMerchant.getCnpj(), tryMerchant.getName(), tryMerchant.getEmail(),
+                    tryMerchant.getPhone(), tryMerchant.getAccountNumber(), tryMerchant.getCreatedAt());
         }
     }
 

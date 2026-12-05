@@ -28,11 +28,38 @@ public class MerchantDAO {
         session.persist(account);
     }
 
-    public Merchant findMerchant(Session session, String cnpj) {
-        return session.find(Merchant.class, cnpj);
+    public Merchant findMerchant(Session session, Long merchantId) {
+        return session.find(Merchant.class, merchantId);
+    }
+
+    public Merchant findMerchantByEmail(Session session, String email) {
+        return session.createQuery("""
+                        FROM Merchant
+                        WHERE email = :email
+                        """, Merchant.class)
+                .setParameter("email", email)
+                .uniqueResult();
+    }
+
+    public Merchant findMerchantByCnpj(Session session, String cnpj) {
+        return session.createQuery("""
+                        FROM Merchant
+                        WHERE cnpj = :cnpj
+                        """, Merchant.class)
+                .setParameter("cnpj", cnpj)
+                .uniqueResult();
     }
 
     public void deleteMerchant(Session session, Merchant merchant) {
         session.remove(merchant);
+    }
+
+    public MerchantCredentials merchantLogin(Session session, Long merchantId) {
+        return session.createQuery("""
+                        FROM MerchantCredentials
+                        WHERE merchantId = :merchantId
+                        """, MerchantCredentials.class)
+                .setParameter("merchantId", merchantId)
+                .uniqueResult();
     }
 }

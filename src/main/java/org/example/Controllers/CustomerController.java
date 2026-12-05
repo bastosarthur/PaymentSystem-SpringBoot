@@ -1,9 +1,7 @@
 package org.example.Controllers;
 
 import org.example.Services.CustomerService;
-import org.springframework.stereotype.Controller;
 import org.example.DTOs.*;
-import org.example.DAOs.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,9 +31,9 @@ public class CustomerController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<CustomerResponse> customerLogin(@RequestBody CustomerLoginRequest loginRequest) {
+    public ResponseEntity<CustomerLoginResponse> customerLogin(@RequestBody CustomerLoginRequest loginRequest) {
 
-        CustomerResponse loginResponse = customerService.customerLogin(loginRequest);
+        CustomerLoginResponse loginResponse = customerService.customerLogin(loginRequest);
 
         return ResponseEntity.status(HttpStatus.OK).body(loginResponse);
     }

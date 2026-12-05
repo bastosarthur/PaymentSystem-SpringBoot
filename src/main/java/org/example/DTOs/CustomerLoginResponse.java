@@ -2,7 +2,7 @@ package org.example.DTOs;
 
 import java.time.LocalDateTime;
 
-public class CustomerResponse {
+public class CustomerLoginResponse {
 
     private Long customerId;
     private String type;
@@ -13,10 +13,10 @@ public class CustomerResponse {
     private String phone;
     private LocalDateTime createdAt;
 
-    protected CustomerResponse() {}
+    protected CustomerLoginResponse() {}
 
-    public CustomerResponse(Long customerId, String type, String name, String email, String phone,
-                            LocalDateTime createdAt) {
+    public CustomerLoginResponse(Long customerId, String type, String name, String email, String phone,
+                                 LocalDateTime createdAt) {
         this.customerId = customerId;
         this.type = type.toUpperCase();
         this.name = name;
