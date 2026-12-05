@@ -2,7 +2,8 @@ package org.example.DTOs;
 
 public class CustomerRegistRequest {
 
-    private String customerId;
+    private String cpf;
+    private String cnpj;
     private String type;
     private String name;
     private String email;
@@ -11,12 +12,20 @@ public class CustomerRegistRequest {
 
     protected CustomerRegistRequest() {}
 
-    public String getCustomerId() {
-        return customerId;
+    public String getCpf() {
+        return cpf;
     }
 
-    public void setCustomerId(String newCustomerId) {
-        this.customerId = newCustomerId;
+    public void setCpf(String newCpf) {
+        this.cpf = newCpf;
+    }
+
+    public String getCnpj() {
+        return cnpj;
+    }
+
+    public void setCnpj(String newCnpj) {
+        this.cnpj = newCnpj;
     }
 
     public String getType() {
@@ -58,6 +67,7 @@ public class CustomerRegistRequest {
     public void setPassword(String newPassword) {
         this.password = newPassword;
     }
+
 
 
 }

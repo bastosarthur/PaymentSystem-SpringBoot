@@ -10,6 +10,10 @@ import org.hibernate.generator.EventType;
 public class Merchant {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "merchant_id", updatable = false, nullable = false)
+    private Long merchantId;
+
     @Column(name = "cnpj", updatable = false, length = 14)
     private String cnpj;
 
@@ -37,6 +41,14 @@ public class Merchant {
         this.email = email;
         this.phone = phone;
         this.accountNumber = accountNumber;
+    }
+
+    public Long getMerchantId() {
+        return merchantId;
+    }
+
+    public void setMerchantId(Long newMerchantId) {
+        this.merchantId = newMerchantId;
     }
 
     public String getCnpj() {

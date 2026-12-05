@@ -23,8 +23,8 @@ public class PaymentRequest {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
-            name = "recipient_cnpj",
-            referencedColumnName = "cnpj",
+            name = "recipient_id",
+            referencedColumnName = "merchant_id",
             nullable = false,
             updatable = false
     )
@@ -33,7 +33,7 @@ public class PaymentRequest {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
             name = "sender_id",
-            referencedColumnName = "id",
+            referencedColumnName = "customer_id",
             nullable = false,
             updatable = false
     )

@@ -18,8 +18,9 @@ public class Withdrawn {
     @Column(name = "status", nullable = false)
     private String status;
 
-    @ManyToOne
-    @JoinColumn(name = "merchant_cnpj", nullable = false, updatable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "merchant_id", referencedColumnName = "merchant_id",
+            nullable = false, updatable = false)
     private Merchant merchant;
 
     @Column(name = "recipient_account", nullable = false, updatable = false)

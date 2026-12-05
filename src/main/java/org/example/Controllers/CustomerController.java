@@ -9,8 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.PostConstruct;
 
-import java.time.LocalDateTime;
-
 @RestController
 @RequestMapping("/customers")
 public class CustomerController {

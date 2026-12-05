@@ -60,7 +60,7 @@ public class MerchantService {
             Merchant merchant = new Merchant(request.getCnpj(), request.getName(), request.getEmail(),
                     request.getPhone(), request.getAccNumber());
             String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
-            MerchantCredentials credentials = new MerchantCredentials(merchant.getCnpj(), hashedPassword);
+            MerchantCredentials credentials = new MerchantCredentials(merchant.getMerchantId(), hashedPassword);
             MerchantAccount merchantAccount = new MerchantAccount(merchant);
             try {
                 merchantDAO.persistMerchant(session, merchant);

@@ -16,7 +16,7 @@ public class FinancialLedger {
     private int transactionId;
 
     @ManyToOne
-    @JoinColumn(name = "merchant_cnpj", updatable = false, nullable = false)
+    @JoinColumn(name = "merchant_id", updatable = false, nullable = false)
     private Merchant merchant;
 
     @Column(name = "type", updatable = false, nullable = false)

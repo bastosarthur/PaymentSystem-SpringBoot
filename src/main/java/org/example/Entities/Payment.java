@@ -15,7 +15,7 @@ public class Payment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "payment_id")
-    private int paymentId;
+    private Long paymentId;
 
     @OneToMany(mappedBy = "payment")
     private List<PaymentRequest> paymentRequests = new ArrayList<>();
@@ -30,11 +30,13 @@ public class Payment {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
-    public int getPaymentId() {
+    protected Payment() {}
+
+    public Long getPaymentId() {
         return paymentId;
     }
 
-    public void setPaymentId(int newPaymentId) {
+    public void setPaymentId(Long newPaymentId) {
         this.paymentId = newPaymentId;
     }
 

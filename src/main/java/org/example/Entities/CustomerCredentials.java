@@ -10,8 +10,8 @@ import org.hibernate.generator.EventType;
 public class CustomerCredentials {
 
     @Id
-    @Column(name = "customer_id", updatable = false, length = 14)
-    private String customerId;
+    @Column(name = "customer_id", updatable = false)
+    private Long customerId;
 
     @Column(name = "customer_password", nullable = false, length = 60)
     private String password;
@@ -22,16 +22,16 @@ public class CustomerCredentials {
 
     protected CustomerCredentials() {}
 
-    public CustomerCredentials(String customerId, String password) {
+    public CustomerCredentials(Long customerId, String password) {
         this.customerId = customerId;
         this.password = password;
     }
 
-    public String getCustomerId() {
+    public Long getCustomerId() {
         return customerId;
     }
 
-    public void setCustomerId(String newCustomerId) {
+    public void setCustomerId(Long newCustomerId) {
         this.customerId = newCustomerId;
     }
 

@@ -4,8 +4,10 @@ import java.time.LocalDateTime;
 
 public class CustomerResponse {
 
-    private String id;
+    private Long customerId;
     private String type;
+    private String cpf;
+    private String cnpj;
     private String name;
     private String email;
     private String phone;
@@ -13,9 +15,9 @@ public class CustomerResponse {
 
     protected CustomerResponse() {}
 
-    public CustomerResponse(String id, String type, String name, String email, String phone,
+    public CustomerResponse(Long customerId, String type, String name, String email, String phone,
                             LocalDateTime createdAt) {
-        this.id = id;
+        this.customerId = customerId;
         this.type = type.toUpperCase();
         this.name = name;
         this.email = email;
@@ -23,12 +25,12 @@ public class CustomerResponse {
         this.createdAt = createdAt;
     }
 
-    public String getId() {
-        return id;
+    public Long getCustomerId() {
+        return customerId;
     }
 
-    public void setId(String newId) {
-        this.id = newId;
+    public void setId(Long newCustomerId) {
+        this.customerId = newCustomerId;
     }
 
     public String getType() {
@@ -37,6 +39,22 @@ public class CustomerResponse {
 
     public void setType(String newType) {
         this.type = newType;
+    }
+
+    public String getCpf() {
+        return cpf;
+    }
+
+    public void setCpf(String newCpf) {
+        this.cpf = newCpf;
+    }
+
+    public String getCnpj() {
+        return cnpj;
+    }
+
+    public void setCnpj(String newCnpj) {
+        this.cnpj = cnpj;
     }
 
     public String getName() {

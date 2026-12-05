@@ -10,8 +10,9 @@ import org.hibernate.generator.EventType;
 public class Customer {
 
     @Id
-    @Column(name = "id", length = 14, updatable = false)
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "customer_id", updatable = false)
+    private Long customerId;
 
     @Column(name = "type", nullable = false, updatable = false)
     private String type;
@@ -29,22 +30,43 @@ public class Customer {
     @Column(name = "created_at", updatable = false, nullable = false, insertable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "cpf", updatable = false, length = 11)
+    private String cpf;
+
+    @Column(name = "cnpj", length = 14)
+    private String cnpj;
+
     protected Customer() {}
 
-    public Customer(String id, String type, String name, String email, String phone) {
-        this.id = id;
+    public Customer(String type, String name, String email, String phone) {
         this.type = type.toUpperCase();
         this.name = name;
         this.email = email;
         this.phone = phone;
     }
 
-    public String getId() {
-        return id;
+    public String getCpf() {
+        return cpf;
     }
 
-    public void setId(String newId) {
-        this.id = newId;
+    public void setCpf(String newCpf) {
+        this.cpf = newCpf;
+    }
+
+    public String getCnpj() {
+        return cnpj;
+    }
+
+    public void setCnpj(String newCnpj) {
+        this.cnpj = newCnpj;
+    }
+
+    public Long getCustomerId() {
+        return customerId;
+    }
+
+    public void setId(Long newId) {
+        this.customerId = newId;
     }
 
     public String getType() {
