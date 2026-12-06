@@ -199,7 +199,7 @@ public class CustomerService {
                     }
                     tryCustomer.setCnpj(request.getCnpj());
                 }
-                if (request.getEmail() != null && !request.getCnpj().isBlank()) {
+                if (request.getEmail() != null && !request.getEmail().isBlank()) {
                     if (!request.getEmail().matches(emailRegex)) {
                         throw new BadRequestException("Error. Invalid email format.");
                     }
