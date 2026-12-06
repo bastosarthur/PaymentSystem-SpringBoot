@@ -38,8 +38,8 @@ public class CustomerController {
         return ResponseEntity.status(HttpStatus.OK).body(loginResponse);
     }
 
-    @PostMapping("/update")
-    public ResponseEntity<String> customerLogin(@RequestBody CustomerUpdateRequest request) {
+    @PutMapping("/update")
+    public ResponseEntity<String> customerUpdate(@RequestBody CustomerUpdateRequest request) {
 
         customerService.updateCustomer(request);
 
