@@ -37,4 +37,12 @@ public class CustomerController {
 
         return ResponseEntity.status(HttpStatus.OK).body(loginResponse);
     }
+
+    @PostMapping("/update")
+    public ResponseEntity<String> customerLogin(@RequestBody CustomerUpdateRequest request) {
+
+        customerService.updateCustomer(request);
+
+        return ResponseEntity.status(HttpStatus.OK).body("Customer updated successfully.");
+    }
 }

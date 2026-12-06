@@ -13,7 +13,7 @@ public class FinancialLedger {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "transaction_id")
-    private int transactionId;
+    private Long transactionId;
 
     @ManyToOne
     @JoinColumn(name = "merchant_id", updatable = false, nullable = false)
@@ -37,8 +37,12 @@ public class FinancialLedger {
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
     private LocalDateTime createdAt;
 
-    public int getTransactionId() {
+    public Long getTransactionId() {
         return transactionId;
+    }
+
+    public void setTransactionId(Long newTransactionId) {
+        this.transactionId = newTransactionId;
     }
 
     public Merchant getMerchant() {

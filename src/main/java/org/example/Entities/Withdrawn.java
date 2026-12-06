@@ -13,7 +13,7 @@ public class Withdrawn {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "withdraw_id")
-    private int withdrawnId;
+    private Long withdrawnId;
 
     @Column(name = "status", nullable = false)
     private String status;
@@ -36,8 +36,12 @@ public class Withdrawn {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
-    public int getWithdrawnId() {
+    public Long getWithdrawnId() {
         return withdrawnId;
+    }
+
+    public void setWithdrawnId(Long newWithdrawnId) {
+        this.withdrawnId = newWithdrawnId;
     }
 
     public String getStatus() {

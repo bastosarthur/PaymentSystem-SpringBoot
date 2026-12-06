@@ -15,6 +15,14 @@ import org.mindrot.jbcrypt.BCrypt;
 public class CustomerService {
 
     private final CustomerDAO customerDAO;
+    private static final String nameRegex =
+            "^[\\p{Lu}][\\p{Ll}]*(?:['-][\\p{Lu}]" +
+                    "[\\p{Ll}]*)*(?: (?:da|de|do|das|dos|e|[\\p{Lu}][\\p{Ll}]*(?:['-][\\p{Lu}][\\p{Ll}]*)*))*$";
+    private static final String cnpjRegex = "^\\d{14}$";
+    private static final String emailRegex = "^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$";
+    private static final String passwordRegex = "^(?=.*[A-Z])\\S{8,72}$";
+    private static final String cpfRegex = "^\\d{11}$";
+    private static final String phoneRegex = "^[1-9]{2}9[0-9]{8}$";
 
     public CustomerService(CustomerDAO customerDAO) {
         this.customerDAO = customerDAO;
@@ -45,20 +53,26 @@ public class CustomerService {
         }
 
         if (request.getType().equalsIgnoreCase("PERSON") &&
-                (request.getCpf() == null || !request.getCpf().matches("^\\d{11}$"))) {
+                (request.getCpf() == null || !request.getCpf().matches(cpfRegex))) {
             throw new BadRequestException("Invalid CPF format. Must have 11 digits.");
         }
         if (request.getType().equalsIgnoreCase("BUSINESS") &&
-                (request.getCnpj() == null || !request.getCnpj().matches("^\\d{14}$"))) {
+                (request.getCnpj() == null || !request.getCnpj().matches(cnpjRegex))) {
             throw new BadRequestException("Invalid CNPJ format. Must have 14 digits.");
         }
-        if (!request.getPassword().matches("^(?=.*[A-Z])\\S{8,72}$")) {
+        if (!request.getPassword().matches(passwordRegex)) {
             throw new BadRequestException("Invalid password format."); // 8+ digits letter or numbers, no space
                                                         // at least 1 UPPERCASE letter, special symbols allowed
                                                         // but not required
         }
-        if (!request.getEmail().matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
+        if (!request.getEmail().matches(emailRegex)) {
             throw new BadRequestException("Invalid email format.");
+        }
+        if (!request.getName().matches(nameRegex)) {
+            throw new BadRequestException("Invalid name format");
+        }
+        if (!request.getPhone().matches(phoneRegex)) {
+            throw new BadRequestException("Invalid phone number format.");
         }
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
@@ -145,7 +159,95 @@ public class CustomerService {
             }
             response.setCnpj(tryCustomer.getCnpj());
             return response;
+        }
+    }
 
+    public void updateCustomer(CustomerUpdateRequest request) {
+        if (request == null ||
+                request.getCustomerId() == null || request.getPassword() == null ||
+                request.getPassword().isBlank()) {
+            throw new BadRequestException("Wrong credentials. Please try again.");
+        }
+        if ((request.getName() == null || request.getName().isBlank()) &&
+                (request.getCnpj() == null || request.getCnpj().isBlank()) &&
+                (request.getEmail() == null || request.getEmail().isBlank()) &&
+                (request.getPhone() == null || request.getPhone().isBlank())) {
+            throw new BadRequestException("Error. Missing updatable field.");
+        }
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Customer tryCustomer = session.find(Customer.class, request.getCustomerId());
+            CustomerCredentials credentials = session.find(
+                    CustomerCredentials.class, request.getCustomerId());
+            if (tryCustomer == null ||
+                    credentials == null ||
+                    !request.getPassword().matches(passwordRegex) ||
+                    !BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
+                throw new BadRequestException("Wrong credentials. Please try again.");
+            }
+            Transaction transaction = session.beginTransaction();
+            try {
+                if (request.getName() != null && !request.getName().isBlank()) {
+                    if (!request.getName().matches(nameRegex)) {
+                        throw new BadRequestException("Error. Invalid name format.");
+                    }
+                    tryCustomer.setName(request.getName());
+                }
+                if (request.getCnpj() != null && !request.getCnpj().isBlank()) {
+                    if (!request.getCnpj().matches(cnpjRegex)) {
+                        throw new BadRequestException("Error. Invalid CNPJ format.");
+                    }
+                    tryCustomer.setCnpj(request.getCnpj());
+                }
+                if (request.getEmail() != null && !request.getCnpj().isBlank()) {
+                    if (!request.getEmail().matches(emailRegex)) {
+                        throw new BadRequestException("Error. Invalid email format.");
+                    }
+                    tryCustomer.setEmail(request.getEmail());
+                }
+                if (request.getPhone() != null && !request.getPhone().isBlank()) {
+                    if (!request.getPhone().matches(phoneRegex)) {
+                        throw new BadRequestException("Error. Invalid phone format.");
+                    }
+                    tryCustomer.setPhone(request.getPhone());
+                }
+                if (request.getUpdatePassword() != null && !request.getUpdatePassword().isBlank()) {
+                    if (!request.getUpdatePassword().matches(passwordRegex)) {
+                        throw new BadRequestException("Error. Invalid password format.");
+                    }
+                    credentials.setPassword(BCrypt.hashpw(request.getUpdatePassword(), BCrypt.gensalt()));
+                }
+                transaction.commit();
+            } catch (org.hibernate.exception.ConstraintViolationException exception) {
+                String constraintName = exception.getConstraintName();
+                if (constraintName.contains("unique_customer_cnpj")) {
+                    if (transaction.isActive()) {
+                        transaction.rollback();
+                    }
+                    throw new ResourceAlreadyRegisteredException("Error. New CNPJ is already registered.");
+                }
+                if (constraintName.contains("unique_customer_email")) {
+                    if (transaction.isActive()) {
+                        transaction.rollback();
+                    }
+                    throw new ResourceAlreadyRegisteredException("Error. New email is already registered.");
+                }
+                if (constraintName.contains("unique_customer_phone")) {
+                    if (transaction.isActive()) {
+                        transaction.rollback();
+                    }
+                    throw new ResourceAlreadyRegisteredException("Error. New phone number already registered.");
+                }
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw exception;
+            } catch (RuntimeException exception) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw exception;
+            }
         }
     }
 }

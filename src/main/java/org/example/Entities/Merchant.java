@@ -14,7 +14,7 @@ public class Merchant {
     @Column(name = "merchant_id", updatable = false, nullable = false)
     private Long merchantId;
 
-    @Column(name = "cnpj", updatable = false, length = 14)
+    @Column(name = "cnpj", nullable = false, length = 14)
     private String cnpj;
 
     @Column(name = "name", length = 100, nullable = false)
