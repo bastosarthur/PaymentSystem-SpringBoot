@@ -24,11 +24,20 @@ public class PaymentController {
     }
 
     @PostMapping("/newpayment")
-    public ResponseEntity<?> newPaymentRequest(@RequestBody NewPayment request) {
+    public ResponseEntity<PaymentResponse> newPaymentRequest(@RequestBody NewPayment request) {
 
-        Long paymentId = paymentService.createPayment(request);
+        PaymentResponse response = paymentService.createPayment(request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(paymentId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/newpayment/newpayrequest")
+    public ResponseEntity<PaymentResponse> newPayRequestForExistingPayment(
+            @RequestBody NewPayReqForExistingPayment request) {
+
+        PaymentResponse response = paymentService.newPayRequestForPayment(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 }

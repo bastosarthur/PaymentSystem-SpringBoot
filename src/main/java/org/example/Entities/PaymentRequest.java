@@ -119,6 +119,14 @@ public class PaymentRequest {
     public void setPayment(Payment payment) {
         this.payment = payment;
     }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(String newPaymentMethod) {
+        this.paymentMethod = newPaymentMethod;
+    }
 }
 
 

@@ -34,7 +34,7 @@ public class PaymentService {
         System.out.println("PaymentService has been initialized successfully");
     }
 
-    public Long createPayment(NewPayment request) {
+    public PaymentResponse createPayment(NewPayment request) {
         if (request == null ||
                 request.getRecipientId() == null || request.getPayerId() == null ||
                 request.getAmount() == null || (request.getAmount().compareTo(BigDecimal.ZERO) <= 0) ||
@@ -43,7 +43,7 @@ public class PaymentService {
         }
         if (!request.getPaymentMethod().equalsIgnoreCase("PIX") &&
                 !request.getPaymentMethod().equalsIgnoreCase("CREDIT CARD") &&
-                !request.getPaymentMethod().equalsIgnoreCase("BOLETO")) {
+                        !request.getPaymentMethod().equalsIgnoreCase("BOLETO")) {
             throw new BadRequestException("Error. Invalid payment method.");
         }
 
@@ -63,7 +63,9 @@ public class PaymentService {
                 session.flush();
                 payRequestDAO.persistPaymentRequest(session, payRequest);
                 transaction.commit();
-                return payRequest.getPayRequestId();
+                return new PaymentResponse(
+                        payment.getPaymentId(), payRequest.getPayRequestId(), payRequest.getExpirationDate(),
+                        payRequest.getAmount(), payRequest.getPaymentMethod());
             } catch (org.hibernate.exception.ConstraintViolationException exception) {
                 String constraintName = exception.getConstraintName();
                 if (constraintName != null) {
@@ -84,6 +86,54 @@ public class PaymentService {
                     transaction.rollback();
                 }
                 throw exception;
+            } catch (RuntimeException exception) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw exception;
+            }
+        }
+    }
+
+    public PaymentResponse newPayRequestForPayment(NewPayReqForExistingPayment request) {
+        if (request.getMerchantId() == null || request.getPaymentId() == null ||
+                request.getPaymentMethod() == null || request.getPaymentMethod().isBlank()) {
+            throw new BadRequestException("Error: Invalid request. Please try again");
+        }
+        if (!request.getPaymentMethod().equalsIgnoreCase("PIX") &&
+                !request.getPaymentMethod().equalsIgnoreCase("BOLETO") &&
+                !request.getPaymentMethod().equalsIgnoreCase("CREDIT CARD")) {
+            throw new BadRequestException("Error: Invalid payment method. please try again.");
+        }
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Payment payment = paymentDAO.findPayment(session, request.getPaymentId());
+            if (payment == null) {
+                throw new ResourceNotFoundException("Error: payment not found.");
+            }
+            if (payment.getStatus().equalsIgnoreCase("APPROVED") ||
+                    payment.getStatus().equalsIgnoreCase("FAILED")) {
+                throw new BadRequestException(
+                        "Error: can't create new Payment Request for APPROVED or FAILED Payments");
+            }
+            PaymentRequest oldPayRequest = payRequestDAO.findSinglePayRequest(session, payment.getPaymentId());
+            //Merchant merchant = oldPayRequest.getRecipient();
+            ///Customer customer = oldPayRequest.getSender();
+            PaymentRequest newPayRequest = new PaymentRequest(
+                    oldPayRequest.getRecipient(), oldPayRequest.getSender(), oldPayRequest.getAmount(),
+                    request.getPaymentMethod());
+            newPayRequest.setPayment(payment);
+
+            Transaction transaction = session.beginTransaction();
+            try {
+                payRequestDAO.persistPaymentRequest(session, newPayRequest);
+                session.flush();
+                payment.addPaymentRequest(newPayRequest);
+                transaction.commit();
+                return new PaymentResponse(
+                        payment.getPaymentId(), newPayRequest.getPayRequestId(),
+                        newPayRequest.getExpirationDate(), newPayRequest.getAmount(),
+                        newPayRequest.getPaymentMethod());
             } catch (RuntimeException exception) {
                 if (transaction.isActive()) {
                     transaction.rollback();

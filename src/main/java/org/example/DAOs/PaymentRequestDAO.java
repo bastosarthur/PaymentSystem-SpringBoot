@@ -20,11 +20,11 @@ public class PaymentRequestDAO {
         session.persist(request);
     }
 
-    public PaymentRequest findPaymentRequest(Session session, int requestId) {
+    public PaymentRequest findPaymentRequest(Session session, Long requestId) {
         return session.find(PaymentRequest.class, requestId);
     }
 
-    public List<PaymentRequest> findPaymentRequestPerPayment(Session session, int paymentId) {
+    public List<PaymentRequest> findPaymentRequestPerPayment(Session session, Long paymentId) {
         return session.createQuery("""
                         FROM PaymentRequest
                         WHERE payment.paymentId = :paymentId
@@ -34,7 +34,7 @@ public class PaymentRequestDAO {
                 .getResultList();
     }
 
-    public List<PaymentRequest> allCustomerPayRequests(Session session, String id) {
+    public List<PaymentRequest> allCustomerPayRequests(Session session, Long id) {
         return session.createNativeQuery("""
                         SELECT DISTINCT pr.*
                         FROM payment_system.payment_requests pr
@@ -45,7 +45,7 @@ public class PaymentRequestDAO {
                 .getResultList();
     }
 
-    public List<PaymentRequest> customerPayRequestByStatus(Session session, String id, String status) {
+    public List<PaymentRequest> customerPayRequestByStatus(Session session, Long id, String status) {
         return session.createQuery("""
                         FROM PaymentRequest
                         WHERE sender.id = :id
@@ -57,7 +57,7 @@ public class PaymentRequestDAO {
                 .getResultList();
     }
 
-    public List<PaymentRequest> customerPayRequestByDate(Session session, String id, LocalDate date) {
+    public List<PaymentRequest> customerPayRequestByDate(Session session, Long id, LocalDate date) {
         return session.createQuery("""
                         FROM PaymentRequest r
                         WHERE sender.id = :id 
@@ -70,36 +70,36 @@ public class PaymentRequestDAO {
 
     }
 
-    public List<PaymentRequest> allMerchantPayRequests(Session session, String cnpj) {
+    public List<PaymentRequest> allMerchantPayRequests(Session session, Long merchantId) {
         return session.createQuery("""
                         FROM PaymentRequest
-                        WHERE recipient.cnpj = :cnpj
+                        WHERE recipient.merchantId = :merchantId
                         ORDER BY payRequestId DESC
                         """, PaymentRequest.class)
-                .setParameter("cnpj", cnpj)
+                .setParameter("merchantId", merchantId)
                 .getResultList();
     }
 
-    public List<PaymentRequest> merchantPayRequestsByStatus(Session session, String cnpj, String status) {
+    public List<PaymentRequest> merchantPayRequestsByStatus(Session session, Long merchantId, String status) {
         return session.createQuery("""
                         FROM PaymentRequest
-                        WHERE recipient.cnpj = :cnpj
+                        WHERE recipient.merchantId = :merchantId
                         AND status = :status
                         ORDER BY payRequestId DESC
                         """, PaymentRequest.class)
-                .setParameter("cnpj", cnpj)
+                .setParameter("merchantId", merchantId)
                 .setParameter("status", status)
                 .getResultList();
     }
 
-    public List<PaymentRequest> merchantPayRequestByDate(Session session, String cnpj, LocalDate date) {
+    public List<PaymentRequest> merchantPayRequestByDate(Session session, Long merchantId, LocalDate date) {
         return session.createQuery("""
                         FROM PaymentRequest
-                        WHERE recipient.cnpj = :cnpj
+                        WHERE recipient.merchantId = :merchantId
                         AND DATE(createdAt) = :date
                         ORDER BY createdAt DESC
                         """, PaymentRequest.class)
-                .setParameter("cnpj", cnpj)
+                .setParameter("merchantId", merchantId)
                 .setParameter("date", date)
                 .getResultList();
     }
@@ -114,4 +114,20 @@ public class PaymentRequestDAO {
                         """, Object[].class)
                 .getResultList();
     }
+
+    public PaymentRequest findSinglePayRequest(Session session, Long paymentId) {
+        return session.createQuery("""
+                        SELECT pr
+                        FROM PaymentRequest pr
+                        WHERE pr.payment.paymentId = :paymentId
+                        """, PaymentRequest.class)
+                .setParameter("paymentId", paymentId)
+                .setMaxResults(1)
+                .uniqueResult();
+    }
+
+
+
+
+
 }

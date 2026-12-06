@@ -31,9 +31,9 @@ public class PaymentDAO {
                         SELECT DISTINCT p
                         FROM Payment p
                         JOIN p.paymentRequests r
-                        ON r.sender.id = :sender
+                        ON r.sender.customerId = :senderId
                         """, Payment.class)
-                .setParameter("sender", senderId)
+                .setParameter("senderId", senderId)
                 .getResultList();
     }
 
@@ -42,10 +42,10 @@ public class PaymentDAO {
                         SELECT DISTINCT p
                         FROM Payment p 
                         JOIN p.paymentRequests r 
-                        ON r.sender.id = :id
+                        ON r.sender.customerId = :customerId
                         WHERE p.status = :status
                         """, Payment.class)
-                .setParameter("id", senderId)
+                .setParameter("customerId", senderId)
                 .setParameter("status", status)
                 .getResultList();
     }
@@ -55,10 +55,10 @@ public class PaymentDAO {
                         SELECT DISTINCT p
                         FROM Payment p 
                         JOIN p.paymentRequests r 
-                        ON r.sender.id = :id 
+                        ON r.sender.customerId = :customerId
                         WHERE DATE(p.createdAt) = :date
                         """, Payment.class)
-                .setParameter("id", senderId)
+                .setParameter("customerId", senderId)
                 .setParameter("date", date)
                 .getResultList();
     }
@@ -109,7 +109,7 @@ public class PaymentDAO {
                         FROM Payment p
                         JOIN PaymentRequest r
                         ON p.paymentId = r.payment.paymentId
-                        WHERE r.recipient.id = :merchantId
+                        WHERE r.recipient.merchantId = :merchantId
                         AND p.status = :status
                         """, Payment.class)
                 .setParameter("merchantId", merchantId)
@@ -128,7 +128,7 @@ public class PaymentDAO {
     public long countPaymentsByStatus(Session session, String status) {
         return session.createQuery("""
                         SELECT COUNT(p)
-                        FROM Payment p 
+                        FROM Payment p
                         WHERE status = :status
                         """, Long.class)
                 .getSingleResult();
