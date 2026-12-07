@@ -1,12 +1,13 @@
 package org.example.Controllers;
 
 import org.example.Services.*;
-import org.example.DAOs.*;
 import org.example.DTOs.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.PostConstruct;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/payments")
@@ -32,12 +33,21 @@ public class PaymentController {
     }
 
     @PostMapping("/newpayment/newpayrequest")
-    public ResponseEntity<PaymentResponse> newPayRequestForExistingPayment(
+    public ResponseEntity<PayReqResponse> newPayRequestForExistingPayment(
             @RequestBody NewPayReqForExistingPayment request) {
 
-        PaymentResponse response = paymentService.newPayRequestForPayment(request);
+        PayReqResponse response = paymentService.newPayRequestForPayment(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/find/allpayrequestperpayment")
+    public ResponseEntity<List<PayReqResponse>> allPayRequestPerPayment(
+            @RequestBody AllPayReqPerPaymentRequest request) {
+
+        List<PayReqResponse> responseList = paymentService.allPayReqPerPayment(request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
 }

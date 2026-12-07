@@ -116,6 +116,10 @@ public class PaymentRequest {
         return expirationDate;
     }
 
+    public Payment getPayment() {
+        return payment;
+    }
+
     public void setPayment(Payment payment) {
         this.payment = payment;
     }

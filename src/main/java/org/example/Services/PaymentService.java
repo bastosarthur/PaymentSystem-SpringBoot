@@ -3,14 +3,16 @@ package org.example.Services;
 import org.example.HibernateUtil;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
+import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.PostConstruct;
 import org.example.DAOs.*;
 import org.example.DTOs.*;
 import org.example.Exceptions.*;
 import org.example.Entities.*;
+
+import java.util.ArrayList;
 import java.util.List;
-import java.time.LocalDateTime;
 import java.math.BigDecimal;
 
 @Service
@@ -20,6 +22,7 @@ public class PaymentService {
     private final MerchantDAO merchantDAO;
     private final CustomerDAO customerDAO;
     private final PaymentRequestDAO payRequestDAO;
+    private static final String passwordRegex = "^(?=.*[A-Z])\\S{8,72}$";
 
     public PaymentService(PaymentDAO paymentDAO, MerchantDAO merchantDAO,
                           CustomerDAO customerDAO, PaymentRequestDAO payRequestDAO) {
@@ -63,9 +66,13 @@ public class PaymentService {
                 session.flush();
                 payRequestDAO.persistPaymentRequest(session, payRequest);
                 transaction.commit();
+                PayReqResponse payReq = new PayReqResponse(
+                        payment.getPaymentId(), payRequest.getPayRequestId(), payRequest.getStatus(),
+                        payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
+                        payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
+                        payRequest.getExpirationDate());
                 return new PaymentResponse(
-                        payment.getPaymentId(), payRequest.getPayRequestId(), payRequest.getExpirationDate(),
-                        payRequest.getAmount(), payRequest.getPaymentMethod());
+                        payment.getPaymentId(), payRequest.getAmount(), payReq);
             } catch (org.hibernate.exception.ConstraintViolationException exception) {
                 String constraintName = exception.getConstraintName();
                 if (constraintName != null) {
@@ -95,7 +102,7 @@ public class PaymentService {
         }
     }
 
-    public PaymentResponse newPayRequestForPayment(NewPayReqForExistingPayment request) {
+    public PayReqResponse newPayRequestForPayment(NewPayReqForExistingPayment request) {
         if (request.getMerchantId() == null || request.getPaymentId() == null ||
                 request.getPaymentMethod() == null || request.getPaymentMethod().isBlank()) {
             throw new BadRequestException("Error: Invalid request. Please try again");
@@ -130,10 +137,11 @@ public class PaymentService {
                 session.flush();
                 payment.addPaymentRequest(newPayRequest);
                 transaction.commit();
-                return new PaymentResponse(
-                        payment.getPaymentId(), newPayRequest.getPayRequestId(),
-                        newPayRequest.getExpirationDate(), newPayRequest.getAmount(),
-                        newPayRequest.getPaymentMethod());
+                return new PayReqResponse(
+                        payment.getPaymentId(), newPayRequest.getPayRequestId(), newPayRequest.getStatus(),
+                        newPayRequest.getRecipient().getMerchantId(), newPayRequest.getSender().getCustomerId(),
+                        newPayRequest.getAmount(), newPayRequest.getPaymentMethod(), newPayRequest.getCreatedAt(),
+                        newPayRequest.getExpirationDate());
             } catch (RuntimeException exception) {
                 if (transaction.isActive()) {
                     transaction.rollback();
@@ -142,4 +150,57 @@ public class PaymentService {
             }
         }
     }
+
+    public List<PayReqResponse> allPayReqPerPayment(AllPayReqPerPaymentRequest request) {
+
+        if (request == null ||
+                (request.getMerchantId() == null && request.getCustomerId() == null) ||
+                request.getPaymentId() == null ||
+                (request.getPassword() == null || request.getPassword().isBlank())) {
+            throw new BadRequestException("Error: incomplete request.");
+        }
+
+        if (!request.getPassword().matches(passwordRegex)) {
+            throw new BadRequestException("Wrong credentials. Please try again.");
+        }
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
+            if (request.getCustomerId() != null) {
+                CustomerCredentials custCredentials = session.find(
+                        CustomerCredentials.class, request.getCustomerId());
+                if (custCredentials == null ||
+                        !BCrypt.checkpw(request.getPassword(), custCredentials.getPassword())) {
+                    throw new BadRequestException("Wrong credentials. Please try again.");
+                }
+            }
+            if (request.getMerchantId() != null) {
+                MerchantCredentials merchantCredentials = session.find(
+                        MerchantCredentials.class, request.getMerchantId());
+                if (merchantCredentials == null ||
+                        !BCrypt.checkpw(request.getPassword(), merchantCredentials.getPassword())) {
+                    throw new BadRequestException("Wrong credentials. Please try again.");
+                }
+            }
+            Payment payment = paymentDAO.findPayment(session, request.getPaymentId());
+            if (payment == null) {
+                throw new ResourceNotFoundException("Error: payment not found.");
+            }
+
+            List<PaymentRequest> payRequestList =
+                    payRequestDAO.findPaymentRequestsPerPayment(session, request.getPaymentId());
+
+            List<PayReqResponse> responseList = new ArrayList<>();
+
+            for (PaymentRequest payRequest : payRequestList) {
+                responseList.add(new PayReqResponse(
+                        payRequest.getPayment().getPaymentId(), payRequest.getPayRequestId(), payRequest.getStatus(),
+                        payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
+                        payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
+                        payRequest.getExpirationDate()));
+            }
+            return responseList;
+        }
+    }
+
 }

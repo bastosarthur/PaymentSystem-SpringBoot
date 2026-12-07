@@ -24,7 +24,7 @@ public class PaymentRequestDAO {
         return session.find(PaymentRequest.class, requestId);
     }
 
-    public List<PaymentRequest> findPaymentRequestPerPayment(Session session, Long paymentId) {
+    public List<PaymentRequest> findPaymentRequestsPerPayment(Session session, Long paymentId) {
         return session.createQuery("""
                         FROM PaymentRequest
                         WHERE payment.paymentId = :paymentId
