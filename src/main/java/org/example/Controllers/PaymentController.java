@@ -50,4 +50,13 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
+    @PostMapping("/find/customer/allpayrequests")
+    public ResponseEntity<List<PayReqResponse>> allCustomerPayRequests(
+            @RequestBody AllCustomerPayRequests request) {
+
+        List<PayReqResponse> responseList = paymentService.allCustomerPayRequests(request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
 }

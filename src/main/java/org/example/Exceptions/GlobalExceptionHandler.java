@@ -25,4 +25,10 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
     }
+
+    @ExceptionHandler(ResourceNotReachableException.class)
+    public ResponseEntity<String> handleResourceNotReachable(ResourceNotReachableException exception) {
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(exception.getMessage());
+    }
 }

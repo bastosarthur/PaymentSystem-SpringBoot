@@ -124,6 +124,9 @@ public class PaymentService {
                         "Error: can't create new Payment Request for APPROVED or FAILED Payments");
             }
             PaymentRequest oldPayRequest = payRequestDAO.findSinglePayRequest(session, payment.getPaymentId());
+            if (!oldPayRequest.getRecipient().getMerchantId().equals(request.getMerchantId())) {
+                throw new ResourceNotReachableException("Access denied to the requested resource");
+            }
             //Merchant merchant = oldPayRequest.getRecipient();
             ///Customer customer = oldPayRequest.getSender();
             PaymentRequest newPayRequest = new PaymentRequest(
@@ -189,6 +192,28 @@ public class PaymentService {
 
             List<PaymentRequest> payRequestList =
                     payRequestDAO.findPaymentRequestsPerPayment(session, request.getPaymentId());
+            PaymentRequest checkRequest = null;
+
+            boolean isAuthorized = false;
+
+            for (PaymentRequest pr : payRequestList) {
+                if (request.getCustomerId() != null) {
+                    if (request.getCustomerId().equals(pr.getSender().getCustomerId())) {
+                        isAuthorized = true;
+                        break;
+                    }
+                }
+
+                if (request.getMerchantId() != null) {
+                    if (request.getMerchantId().equals(pr.getRecipient().getMerchantId())) {
+                        isAuthorized = true;
+                        break;
+                    }
+                }
+            }
+            if (!isAuthorized) {
+                throw new ResourceNotReachableException("Access denied to the requested resource.");
+            }
 
             List<PayReqResponse> responseList = new ArrayList<>();
 
@@ -198,6 +223,33 @@ public class PaymentService {
                         payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
                         payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
                         payRequest.getExpirationDate()));
+            }
+            return responseList;
+        }
+    }
+
+    public List<PayReqResponse> allCustomerPayRequests(AllCustomerPayRequests request) {
+        if (request == null ||
+                request.getCustomerId() == null ||
+                request.getPassword() == null || request.getPassword().isBlank() ||
+                !request.getPassword().matches(passwordRegex)) {
+            throw new BadRequestException("Wrong credentials. Please try again.");
+        }
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            CustomerCredentials credentials = session.find(CustomerCredentials.class, request.getCustomerId());
+            if (credentials == null || !BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
+                throw new BadRequestException("Wrong credentials. Please try again.");
+            }
+            List<PaymentRequest> payReqList =
+                    payRequestDAO.allCustomerPayRequests(session, credentials.getCustomerId());
+
+            List<PayReqResponse> responseList = new ArrayList<>();
+            for (PaymentRequest pr : payReqList) {
+                responseList.add(new PayReqResponse(
+                        pr.getPayment().getPaymentId(), pr.getPayRequestId(), pr.getStatus(),
+                        pr.getRecipient().getMerchantId(), pr.getSender().getCustomerId(), pr.getAmount(),
+                        pr.getPaymentMethod(), pr.getCreatedAt(), pr.getExpirationDate()));
             }
             return responseList;
         }
