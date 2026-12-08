@@ -36,6 +36,15 @@ public class Withdrawn {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
+    protected Withdrawn() {}
+
+    public Withdrawn(String status, Merchant merchant, String recipientAccNumber, BigDecimal amount) {
+        this.status = status;
+        this.merchant = merchant;
+        this.recipientAccNumber = recipientAccNumber;
+        this.amount = amount;
+    }
+
     public Long getWithdrawnId() {
         return withdrawnId;
     }

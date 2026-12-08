@@ -11,6 +11,7 @@ import org.example.DTOs.*;
 import org.example.Exceptions.*;
 import org.example.Entities.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.math.BigDecimal;
@@ -23,12 +24,14 @@ public class PaymentService {
     private final CustomerDAO customerDAO;
     private final PaymentRequestDAO payRequestDAO;
     private final FinancialLedgerDAO ledgerDAO;
+    private final WithdrawnDAO withdrawnDAO;
     private static final String passwordRegex = "^(?=.*[A-Z])\\S{8,72}$";
 
-    public PaymentService(PaymentDAO paymentDAO, MerchantDAO merchantDAO,
+    public PaymentService(PaymentDAO paymentDAO, MerchantDAO merchantDAO, WithdrawnDAO withdrawnDAO,
                           CustomerDAO customerDAO, PaymentRequestDAO payRequestDAO, FinancialLedgerDAO ledgerDAO) {
         this.paymentDAO = paymentDAO;
         this.merchantDAO = merchantDAO;
+        this.withdrawnDAO = withdrawnDAO;
         this.customerDAO = customerDAO;
         this.payRequestDAO = payRequestDAO;
         this.ledgerDAO = ledgerDAO;
@@ -321,6 +324,61 @@ public class PaymentService {
                         null);
                 paymentResponse.setCompletedAt(payment.getCompletedAt());
                 return paymentResponse;
+            } catch (RuntimeException exception) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw exception;
+            }
+        }
+    }
+
+    public WithdrawResponse balanceWithdraw(WithdrawRequest request) {
+        if ((request == null) ||
+                (request.getMerchantId() == null) || (request.getPassword() == null) || (request.getAmount() == null) ||
+                (request.getPassword().isBlank()) || (request.getAmount().compareTo(BigDecimal.ZERO) <= 0) ||
+                (!request.getPassword().matches(passwordRegex))) {
+            throw new BadRequestException("Invalid request.");
+        }
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            MerchantCredentials credentials = session.find(MerchantCredentials.class, request.getMerchantId());
+            if (credentials == null) {
+                throw new ResourceNotFoundException("Invalid request.");
+            }
+            if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
+                throw new ResourceNotReachableException("Wrong credentials. Please try again.");
+            }
+            MerchantAccount merchantAcc = session.find(MerchantAccount.class, credentials.getMerchantId());
+            Transaction transaction = session.beginTransaction();
+            try {
+                Withdrawn withdraw = new Withdrawn(
+                        "PROCESSING", merchantAcc.getMerchant(),
+                        merchantAcc.getMerchant().getAccountNumber(), request.getAmount());
+                session.persist(withdraw);
+                transaction.commit();
+                transaction = session.beginTransaction();
+                if (merchantAcc.getAvailableBalance().compareTo(request.getAmount()) < 0) {
+                    withdraw.setStatus("FAILED");
+                    transaction.commit();
+                    throw new InsufficientBalanceException("Insufficient balance.");
+                }
+                merchantAcc.setAvailableBalance(merchantAcc.getAvailableBalance().subtract(request.getAmount()));
+                withdraw.setStatus("APPROVED");
+                withdraw.setCompletedAt(LocalDateTime.now());
+                Long bankTransactionId = 100000001L; // SIMULATING FROM BANKING_SYSTEM...
+                FinancialLedger ledger = new FinancialLedger(
+                        bankTransactionId, merchantAcc.getMerchant(),
+                        "DEBIT", request.getAmount(), withdraw);
+                session.persist(ledger);
+                WithdrawResponse response = new WithdrawResponse(
+                        withdraw.getWithdrawnId(), bankTransactionId, request.getAmount(),
+                        merchantAcc.getMerchant().getMerchantId(),
+                        Long.valueOf(merchantAcc.getMerchant().getAccountNumber()),
+                        "PAID", withdraw.getCreatedAt(),
+                        withdraw.getCompletedAt());
+                transaction.commit();
+                return response;
             } catch (RuntimeException exception) {
                 if (transaction.isActive()) {
                     transaction.rollback();

@@ -67,4 +67,12 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
+    @PutMapping("/withdraw")
+    public ResponseEntity<WithdrawResponse> balanceWithdraw(@RequestBody WithdrawRequest request) {
+
+        WithdrawResponse response = paymentService.balanceWithdraw(request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
 }

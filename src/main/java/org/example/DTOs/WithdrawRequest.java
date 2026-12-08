@@ -1,6 +1,7 @@
 package org.example.DTOs;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public class WithdrawRequest {
 
@@ -9,7 +10,8 @@ public class WithdrawRequest {
     private BigDecimal amount;
     private String password;
 
-    protected WithdrawRequest() {}
+    protected WithdrawRequest() {
+    }
 
     public String getAuthenticationToken() {
         return authenticationToken;
