@@ -71,5 +71,9 @@ public class Payment {
         return completedAt;
     }
 
+    public void setCompletedAt(LocalDateTime newCompletedAt) {
+        this.completedAt = newCompletedAt;
+    }
+
 
 }

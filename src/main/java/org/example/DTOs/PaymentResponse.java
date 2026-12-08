@@ -8,30 +8,22 @@ import java.util.List;
 public class PaymentResponse {
 
     private Long paymentId;
-    //private Long payRequestId;
-    //LocalDateTime payRequestExpiration;
     BigDecimal amount;
-    //private String paymentMethod;
-    //private String pixCopiaECola;
-    //private String boletoCode;
+    private LocalDateTime completedAt;
     private PayReqResponse payRequest;
 
     protected PaymentResponse() {}
 
-    /*
-    public PaymentResponse(Long paymentId, Long payRequestId, LocalDateTime payRequestExpiration,
-                           BigDecimal amount, String paymentMethod) {
-        this.paymentId = paymentId;
-        //this.payRequestId = payRequestId;
-        ///this.payRequestExpiration = payRequestExpiration;
-        this.amount = amount;
-        this.paymentMethod = paymentMethod;
-    }
-
-     */
     public PaymentResponse(Long paymentId, BigDecimal amount, PayReqResponse payRequest) {
         this.paymentId = paymentId;
         this.amount = amount;
+        this.payRequest = payRequest;
+    }
+
+    public PaymentResponse(Long paymentId, BigDecimal amount, LocalDateTime completedAt, PayReqResponse payRequest) {
+        this.paymentId = paymentId;
+        this.amount = amount;
+        this.completedAt = completedAt;
         this.payRequest = payRequest;
     }
 
@@ -59,32 +51,13 @@ public class PaymentResponse {
         this.amount = newAmount;
     }
 
-    /*
-    public Long getPayRequestId() {
-        return payRequestId;
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
     }
 
-    public void setPayRequestId(Long newPayRequestId) {
-        this.payRequestId = newPayRequestId;
-    }
-
-    public LocalDateTime getExpirationDate() {
-        return payRequestExpiration;
-    }
-
-    public void setExpirationDate(LocalDateTime newExpirationDate) {
-        this.payRequestExpiration = newExpirationDate;
+    public void setCompletedAt(LocalDateTime newCompletedAt) {
+        this.completedAt = newCompletedAt;
     }
 
 
-
-    public String getPaymentMethod() {
-        return paymentMethod;
-    }
-
-    public void setPaymentMethod(String newPaymentMethod) {
-        this.paymentMethod = newPaymentMethod;
-    }
-
-     */
 }

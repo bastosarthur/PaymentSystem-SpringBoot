@@ -59,4 +59,12 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
+    @PutMapping("/completed")
+    public ResponseEntity<PayReqResponse> completedPayment(@RequestBody CompletedPaymentRequest request) {
+
+        PayReqResponse response = paymentService.completePayment(request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
 }

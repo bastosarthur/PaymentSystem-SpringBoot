@@ -17,6 +17,7 @@ public class PayReqResponse {
     private String paymentMethod;
     private LocalDateTime createdAt;
     private LocalDateTime expirationDate;
+    private LocalDateTime completedAt;
     private String pixCopiaECola;
     private String boletoCode;
 
@@ -102,6 +103,14 @@ public class PayReqResponse {
 
     public void setExpirationDate(LocalDateTime newExpirationDate) {
         this.expirationDate = newExpirationDate;
+    }
+
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
+    }
+
+    public void setCompletedAt(LocalDateTime newCompletedAt) {
+        this.completedAt = newCompletedAt;
     }
 
 
