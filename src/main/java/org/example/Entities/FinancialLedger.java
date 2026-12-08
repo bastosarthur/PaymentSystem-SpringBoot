@@ -15,6 +15,9 @@ public class FinancialLedger {
     @Column(name = "transaction_id")
     private Long transactionId;
 
+    @Column(name = "bank_transaction_id", nullable = false, updatable = false, unique = true)
+    private Long bankTransactionId;
+
     @ManyToOne
     @JoinColumn(name = "merchant_id", updatable = false, nullable = false)
     private Merchant merchant;
@@ -36,6 +39,26 @@ public class FinancialLedger {
     @Generated(event = EventType.INSERT)
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
     private LocalDateTime createdAt;
+
+    protected FinancialLedger() {}
+
+    public FinancialLedger(Long bankTransactionId, Merchant merchant, String type,
+        BigDecimal amount, Payment payment) {
+        this.bankTransactionId = bankTransactionId;
+        this.merchant = merchant;
+        this.type = type;
+        this.amount = amount;
+        this.payment = payment;
+    }
+
+    public FinancialLedger(Long bankTransactionId, Merchant merchant, String type,
+                           BigDecimal amount, Withdrawn withdrawn) {
+        this.bankTransactionId = bankTransactionId;
+        this.merchant = merchant;
+        this.type = type;
+        this.amount = amount;
+        this.withdrawn = withdrawn;
+    }
 
     public Long getTransactionId() {
         return transactionId;

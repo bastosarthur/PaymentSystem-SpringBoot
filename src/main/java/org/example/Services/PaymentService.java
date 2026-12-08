@@ -22,14 +22,16 @@ public class PaymentService {
     private final MerchantDAO merchantDAO;
     private final CustomerDAO customerDAO;
     private final PaymentRequestDAO payRequestDAO;
+    private final FinancialLedgerDAO ledgerDAO;
     private static final String passwordRegex = "^(?=.*[A-Z])\\S{8,72}$";
 
     public PaymentService(PaymentDAO paymentDAO, MerchantDAO merchantDAO,
-                          CustomerDAO customerDAO, PaymentRequestDAO payRequestDAO) {
+                          CustomerDAO customerDAO, PaymentRequestDAO payRequestDAO, FinancialLedgerDAO ledgerDAO) {
         this.paymentDAO = paymentDAO;
         this.merchantDAO = merchantDAO;
         this.customerDAO = customerDAO;
-        this. payRequestDAO = payRequestDAO;
+        this.payRequestDAO = payRequestDAO;
+        this.ledgerDAO = ledgerDAO;
     }
 
     @PostConstruct
@@ -262,12 +264,13 @@ public class PaymentService {
         if (request == null ||
                 request.getPayRequestId() == null || request.getSenderAccNumber() == null ||
                 request.getRecipientAccNumber() == null || request.getAmount() == null ||
-                request.getStatus() == null || request.getStatus().isEmpty()) {
+                request.getStatus() == null || request.getStatus().isEmpty() ||
+                request.getBankTransactionId() == null) {
             throw new BadRequestException("Invalid request.");
         }
 
         if (!request.getStatus().equalsIgnoreCase("APPROVED") ||
-                request.getAmount().compareTo(BigDecimal.valueOf(0)) <= 0) {
+                request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new BadRequestException("Invalid request.");
         }
 
@@ -305,7 +308,10 @@ public class PaymentService {
                         MerchantAccount.class, payRequest.getRecipient().getMerchantId());
                 merchantAcc.setPendingBalance(merchantAcc.getPendingBalance().subtract(payRequest.getAmount()));
                 merchantAcc.setAvailableBalance(merchantAcc.getAvailableBalance().add(payRequest.getAmount()));
-                session.flush();
+                FinancialLedger ledger = new FinancialLedger(
+                        request.getBankTransactionId(), payRequest.getRecipient(),
+                        "CREDIT", payRequest.getAmount(), payment);
+                ledgerDAO.persistFinanceTransaction(session, ledger);
                 transaction.commit();
 
                 PayReqResponse paymentResponse = new PayReqResponse(

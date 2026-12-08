@@ -7,6 +7,7 @@ public class CompletedPaymentRequest {
 
     private String authorizationToken;
     private Long payRequestId;
+    private Long bankTransactionId;
     private Long senderAccNumber;
     private Long recipientAccNumber;
     private BigDecimal amount;
@@ -14,6 +15,14 @@ public class CompletedPaymentRequest {
     private LocalDateTime completedAt = LocalDateTime.now();
 
     protected CompletedPaymentRequest() {}
+
+    public Long getBankTransactionId() {
+        return bankTransactionId;
+    }
+
+    public void setBankTransactionId(Long newBankTransactionId) {
+        this.bankTransactionId = newBankTransactionId;
+    }
 
     public Long getPayRequestId() {
         return payRequestId;
