@@ -263,26 +263,26 @@ public class PaymentService {
                 request.getPayRequestId() == null || request.getSenderAccNumber() == null ||
                 request.getRecipientAccNumber() == null || request.getAmount() == null ||
                 request.getStatus() == null || request.getStatus().isEmpty()) {
-            throw new BadRequestException("Error 1");
+            throw new BadRequestException("Invalid request.");
         }
 
         if (!request.getStatus().equalsIgnoreCase("APPROVED") ||
                 request.getAmount().compareTo(BigDecimal.valueOf(0)) <= 0) {
-            throw new BadRequestException("Error 2");
+            throw new BadRequestException("Invalid request.");
         }
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             PaymentRequest payRequest = session.find(PaymentRequest.class, request.getPayRequestId());
             if (payRequest == null || payRequest.getStatus().equalsIgnoreCase("EXPIRED") ||
                     payRequest.getStatus().equalsIgnoreCase("PAID")) {
-                throw new BadRequestException("Error 3");
+                throw new BadRequestException("Invalid request.");
             }
             Payment payment = payRequest.getPayment();
             if (payment == null ||
                     request.getAmount().compareTo(payRequest.getAmount()) != 0 ||
                     !request.getRecipientAccNumber().equals
                             (Long.valueOf(payRequest.getRecipient().getAccountNumber()))) {
-                throw new BadRequestException("Error 4");
+                throw new BadRequestException("Invalid request.");
             }
             Transaction transaction = session.beginTransaction();
 
@@ -297,7 +297,7 @@ public class PaymentService {
                 payRequest.setStatus("PAID");
                 payment.setStatus("APPROVED");
                 if (payment.getCompletedAt() != null) {
-                    throw new BadRequestException("Error 5");
+                    throw new BadRequestException("Invalid request.");
                 }
                 payment.setCompletedAt(request.getCompletedAt());
                 session.flush();
