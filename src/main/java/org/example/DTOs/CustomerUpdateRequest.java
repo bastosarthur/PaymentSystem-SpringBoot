@@ -1,16 +1,45 @@
 package org.example.DTOs;
 
+import jakarta.validation.constraints.*;
+
 public class CustomerUpdateRequest {
 
+    @NotNull(message = "CustomerID is required.")
+    @Min(value = 10000, message = "Invalid CustomerId format.")
     private Long customerId;
+
+    @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = "Invalid name format.")
     private String name;
+
+    @Pattern(regexp = ValidationPatterns.CNPJ_REGEX, message = "Invalid CNPJ format.")
     private String cnpj;
+
+    @Pattern(regexp = ValidationPatterns.EMAIL_REGEX, message = "Invalid email format.")
     private String email;
+
+    @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = "Invalid phone format.")
     private String phone;
+
+    @NotBlank(message = "Password is required.")
+    @Size(min = 8, max = 72, message = "Invalid password format.")
     private String password;
+
+    @Size(min = 8, max = 72, message = "Invalid new password format")
+    @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = "Invalid new password format.")
     private String updatePassword;
 
     protected CustomerUpdateRequest() {}
+
+    @AssertTrue
+    public boolean isSingleUpdatableFieldProvided() {
+        int count = 0;
+        if (name != null && !name.isBlank()) count++;
+        if (cnpj != null && !cnpj.isBlank()) count++;
+        if (email != null && !email.isBlank()) count++;
+        if (phone != null && !phone.isBlank()) count++;
+        if (updatePassword != null && !updatePassword.isBlank()) count++;
+        return count == 1;
+    }
 
     public Long getCustomerId() {
         return customerId;

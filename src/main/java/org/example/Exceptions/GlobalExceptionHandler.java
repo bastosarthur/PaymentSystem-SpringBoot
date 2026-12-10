@@ -2,8 +2,10 @@ package org.example.Exceptions;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -36,5 +38,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleInsufficientBalance(InsufficientBalanceException exception) {
 
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(exception.getMessage()); // Status 422
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<String> handleValidationErrors(MethodArgumentNotValidException exception) {
+
+        FieldError firstError = exception.getBindingResult().getFieldError();
+        if (firstError != null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(firstError.getDefaultMessage());
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid request data");
     }
 }

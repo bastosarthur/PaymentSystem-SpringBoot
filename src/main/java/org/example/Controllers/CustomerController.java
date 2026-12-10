@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.PostConstruct;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/customers")
@@ -23,7 +24,7 @@ public class CustomerController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerCustomer(@RequestBody CustomerRegistRequest request) {
+    public ResponseEntity<String> registerCustomer(@Valid @RequestBody CustomerRegistRequest request) {
 
         customerService.registerCustomer(request);
 
@@ -31,7 +32,7 @@ public class CustomerController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<CustomerLoginResponse> customerLogin(@RequestBody CustomerLoginRequest loginRequest) {
+    public ResponseEntity<CustomerLoginResponse> customerLogin(@Valid @RequestBody CustomerLoginRequest loginRequest) {
 
         CustomerLoginResponse loginResponse = customerService.customerLogin(loginRequest);
 
