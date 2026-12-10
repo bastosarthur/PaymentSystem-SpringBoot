@@ -93,11 +93,11 @@ public class CustomerService {
 
             Customer tryCustomer = customerDAO.findCustomerByEmail(session, request.getEmail());
             if (tryCustomer == null) {
-                throw new BadRequestException("Wrong credentials. Please try again.");
+                throw new BadRequestException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG);
             }
             CustomerCredentials credentials = customerDAO.customerLogin(session, tryCustomer.getCustomerId());
             if (credentials == null || !BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
-                throw new BadRequestException("Wrong credentials. Please try again.");
+                throw new BadRequestException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG);
             }
 
             CustomerLoginResponse response = new CustomerLoginResponse(tryCustomer.getCustomerId(), tryCustomer.getType(),

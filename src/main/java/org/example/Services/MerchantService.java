@@ -77,19 +77,15 @@ public class MerchantService {
     }
 
     public MerchantLoginResponse merchantLogin(MerchantLoginRequest request) {
-        if (request.getEmail() == null || request.getEmail().isBlank() ||
-                request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new BadRequestException("Wrong credentials. Please try again.");
-        }
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
             Merchant tryMerchant = merchantDAO.findMerchantByEmail(session, request.getEmail());
             if (tryMerchant == null) {
-                throw new BadRequestException("Wrong credentials. Please try again.");
+                throw new BadRequestException(MerchantLoginRequest.WRONG_CREDENTIALS_MSG);
             }
             MerchantCredentials credentials = merchantDAO.merchantLogin(session, tryMerchant.getMerchantId());
-            if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
-                throw new BadRequestException("Wrong credentials. Please try again.");
+            if (credentials == null || !BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
+                throw new BadRequestException(MerchantLoginRequest.WRONG_CREDENTIALS_MSG);
             }
 
             return new MerchantLoginResponse(

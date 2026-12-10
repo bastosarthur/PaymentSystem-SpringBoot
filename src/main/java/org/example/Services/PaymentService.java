@@ -366,7 +366,7 @@ public class PaymentService {
                 merchantAcc.setAvailableBalance(merchantAcc.getAvailableBalance().subtract(request.getAmount()));
                 withdraw.setStatus("APPROVED");
                 withdraw.setCompletedAt(LocalDateTime.now());
-                Long bankTransactionId = 100000001L; // SIMULATING FROM BANKING_SYSTEM...
+                Long bankTransactionId = 100000003L; // SIMULATING FROM BANKING_SYSTEM...
                 FinancialLedger ledger = new FinancialLedger(
                         bankTransactionId, merchantAcc.getMerchant(),
                         "DEBIT", request.getAmount(), withdraw);
