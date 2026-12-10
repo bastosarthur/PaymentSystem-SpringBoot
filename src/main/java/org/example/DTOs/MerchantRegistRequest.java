@@ -1,12 +1,31 @@
 package org.example.DTOs;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 public class MerchantRegistRequest {
 
+    @NotBlank(message = "CNPJ required.")
+    @Pattern(regexp = ValidationPatterns.CNPJ_REGEX, message = "Wrong CNPJ format. Must have 14 digits.")
     private String cnpj;
+
+    @NotBlank(message = "Company name required.")
+    @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = "Wrong company name format.")
     private String name;
+
+    @NotBlank(message = "Email required.")
+    @Pattern(regexp = ValidationPatterns.EMAIL_REGEX, message = "Wrong email format")
     private String email;
+
+    @NotBlank(message = "Phone required.")
+    @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = "Wrong phone format. Must have 11 digits")
     private String phone;
+
+    @NotBlank(message = "Bank account number required.")
+    @Pattern(regexp = ValidationPatterns.ACC_NUMBER_REGEX, message = "Invalid bank account number format.")
     private String accNumber;
+
+    @NotBlank(message = "Password required.")
+    @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = "Invalid password format.")
     private String password;
 
     protected MerchantRegistRequest() {}

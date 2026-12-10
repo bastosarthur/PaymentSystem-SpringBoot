@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import jakarta.annotation.PostConstruct;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/merchants")
@@ -25,7 +26,7 @@ public class MerchantController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerMerchant(@RequestBody MerchantRegistRequest request) {
+    public ResponseEntity<String> registerMerchant(@Valid @RequestBody MerchantRegistRequest request) {
 
         merchantService.registerMerchant(request);
 

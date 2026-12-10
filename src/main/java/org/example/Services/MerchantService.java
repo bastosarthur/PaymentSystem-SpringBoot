@@ -26,40 +26,16 @@ public class MerchantService {
     }
 
     public void registerMerchant(MerchantRegistRequest request) {
-        if (request == null || request.getCnpj() == null || request.getCnpj().isBlank() ||
-                request.getName() == null || request.getName().isBlank() ||
-                request.getEmail() == null || request.getEmail().isBlank() ||
-                request.getPhone() == null || request.getPhone().isBlank() ||
-                request.getAccNumber() == null || request.getAccNumber().isBlank() ||
-                request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new BadRequestException("All fields are required for registration.");
-        }
 
-        if (!request.getCnpj().matches("^\\d{14}$")) {
-            throw new BadRequestException("Invalid CNPJ format. Must have 14 digits.");
-        }
-        if (!request.getPassword().matches("^(?=.*[A-Z])\\S{8,72}$")) {
-            throw new BadRequestException("Invalid password format."); // 8+ digits letter or numbers, no space
-                                                                    // at least 1 UPPERCASE letter, special symbols allowed
-                                                                    // but not required
-        }
-        if (!request.getEmail().matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
-            throw new BadRequestException("Invalid email format.");
-        }
-        if (!request.getAccNumber().matches("^\\d{5,14}$")) {
-            throw new BadRequestException("Invalid account number format. Must have 5 to 14 digits.");
-
-        }
-
+        Merchant merchant = new Merchant(request.getCnpj(), request.getName(), request.getEmail(),
+                request.getPhone(), request.getAccNumber());
+        String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Merchant tryMerchant = merchantDAO.findMerchantByCnpj(session, request.getCnpj());
             if (tryMerchant != null) {
                 throw new ResourceAlreadyRegisteredException("Error. CNPJ already registered.");
             }
             Transaction transaction = session.beginTransaction();
-            Merchant merchant = new Merchant(request.getCnpj(), request.getName(), request.getEmail(),
-                    request.getPhone(), request.getAccNumber());
-            String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
             try {
                 merchantDAO.persistMerchant(session, merchant);
                 session.flush();
@@ -69,33 +45,28 @@ public class MerchantService {
                 merchantDAO.persistMerchantAccount(session, merchantAccount);
                 transaction.commit();
             } catch (org.hibernate.exception.ConstraintViolationException exception) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
                 if (exception.getConstraintName() != null) {
-                    if (exception.getConstraintName().contains("unique_account_number")) {
-                        if (transaction.isActive()) {
-                            transaction.rollback();
-                        }
+                    String constraint = exception.getConstraintName().toLowerCase();
+                    if (constraint.contains("unique_account_number")) {
                         throw new ResourceAlreadyRegisteredException("Error. Account number already registered.");
                     }
-                    if (exception.getConstraintName().contains("unique_merchant_email")) {
-                        if (transaction.isActive()) {
-                            transaction.rollback();
-                        }
+                    if (constraint.contains("unique_merchant_email")) {
                         throw new ResourceAlreadyRegisteredException("Error. Email already registered.");
                     }
-                    if (exception.getConstraintName().contains("unique_merchant_name")) {
-                        if (transaction.isActive()) {
-                            transaction.rollback();
-                        }
+                    if (constraint.contains("unique_merchant_name")) {
                         throw new ResourceAlreadyRegisteredException("Error. Company name already registered.");
                     }
-                    if (exception.getConstraintName().contains("unique_merchant_phone")) {
-                        if (transaction.isActive()) {
-                            transaction.rollback();
-                        }
+                    if (constraint.contains("unique_merchant_phone")) {
                         throw new ResourceAlreadyRegisteredException("Error. Phone already registered.");
                     }
-                    throw exception;
+                    if (constraint.contains("unique_merchant_cnpj")) {
+                        throw new ResourceAlreadyRegisteredException("Error. CNPJ already registered.");
+                    }
                 }
+                throw exception;
             } catch (RuntimeException exception) {
                 if (transaction.isActive()) {
                     transaction.rollback();
