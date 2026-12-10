@@ -23,6 +23,7 @@ public class CustomerService {
     private static final String passwordRegex = "^(?=.*[A-Z])\\S{8,72}$";
     private static final String cpfRegex = "^\\d{11}$";
     private static final String phoneRegex = "^[1-9]{2}9[0-9]{8}$";
+    private static final String INVALID_CREDENTIALS_MSG = "Wrong credentials. Please try again.";
 
     public CustomerService(CustomerDAO customerDAO) {
         this.customerDAO = customerDAO;
@@ -87,10 +88,6 @@ public class CustomerService {
     }
 
     public CustomerLoginResponse customerLogin(CustomerLoginRequest request) {
-        if (request == null || request.getEmail() == null || request.getEmail().isBlank() ||
-                request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new BadRequestException("Wrong credentials. Please try again.");
-        }
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
@@ -99,7 +96,7 @@ public class CustomerService {
                 throw new BadRequestException("Wrong credentials. Please try again.");
             }
             CustomerCredentials credentials = customerDAO.customerLogin(session, tryCustomer.getCustomerId());
-            if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
+            if (credentials == null || !BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
                 throw new BadRequestException("Wrong credentials. Please try again.");
             }
 

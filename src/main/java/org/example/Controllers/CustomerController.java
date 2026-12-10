@@ -40,7 +40,7 @@ public class CustomerController {
     }
 
     @PutMapping("/update")
-    public ResponseEntity<String> customerUpdate(@RequestBody CustomerUpdateRequest request) {
+    public ResponseEntity<String> customerUpdate(@Valid @RequestBody CustomerUpdateRequest request) {
 
         customerService.updateCustomer(request);
 
