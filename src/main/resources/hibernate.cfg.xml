@@ -26,15 +26,15 @@
             validate
         </property>
 
-        <mapping class="org.example.Entities.Customer"/>
-        <mapping class="org.example.Entities.Merchant"/>
-        <mapping class="org.example.Entities.Payment"/>
-        <mapping class="org.example.Entities.Withdrawn"/>
-        <mapping class="org.example.Entities.PaymentRequest"/>
-        <mapping class="org.example.Entities.FinancialLedger"/>
-        <mapping class="org.example.Entities.MerchantAccount"/>
-        <mapping class="org.example.Entities.CustomerCredentials"/>
-        <mapping class="org.example.Entities.MerchantCredentials"/>
+        <mapping class="org.example.entities.Customer"/>
+        <mapping class="org.example.entities.Merchant"/>
+        <mapping class="org.example.entities.Payment"/>
+        <mapping class="org.example.entities.Withdrawn"/>
+        <mapping class="org.example.entities.PaymentRequest"/>
+        <mapping class="org.example.entities.FinancialLedger"/>
+        <mapping class="org.example.entities.MerchantAccount"/>
+        <mapping class="org.example.entities.CustomerCredentials"/>
+        <mapping class="org.example.entities.MerchantCredentials"/>
 
     </session-factory>
 </hibernate-configuration>
