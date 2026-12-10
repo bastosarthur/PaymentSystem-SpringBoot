@@ -26,7 +26,7 @@ public class PaymentController {
     }
 
     @PostMapping("/newpayment")
-    public ResponseEntity<PaymentResponse> newPaymentRequest(@RequestBody NewPayment request) {
+    public ResponseEntity<PaymentResponse> newPaymentRequest(@Valid @RequestBody NewPayment request) {
 
         PaymentResponse response = paymentService.createPayment(request);
 

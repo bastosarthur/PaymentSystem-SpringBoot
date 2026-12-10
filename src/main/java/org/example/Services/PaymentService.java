@@ -1,5 +1,6 @@
 package org.example.Services;
 
+import jakarta.persistence.LockModeType;
 import org.example.HibernateUtil;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
@@ -43,17 +44,6 @@ public class PaymentService {
     }
 
     public PaymentResponse createPayment(NewPayment request) {
-        if (request == null ||
-                request.getRecipientId() == null || request.getPayerId() == null ||
-                request.getAmount() == null || (request.getAmount().compareTo(BigDecimal.ZERO) <= 0) ||
-                request.getPaymentMethod() == null || request.getPaymentMethod().isBlank()) {
-            throw new BadRequestException("Incomplete payment information. Please try again.");
-        }
-        if (!request.getPaymentMethod().equalsIgnoreCase("PIX") &&
-                !request.getPaymentMethod().equalsIgnoreCase("CREDIT CARD") &&
-                        !request.getPaymentMethod().equalsIgnoreCase("BOLETO")) {
-            throw new BadRequestException("Error. Invalid payment method.");
-        }
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
@@ -63,18 +53,20 @@ public class PaymentService {
                 throw new ResourceNotFoundException("Customer or Business not found. Please try again");
             }
             Transaction transaction = session.beginTransaction();
-            PaymentRequest payRequest = new PaymentRequest(
-                    tryMerchant, tryCustomer, request.getAmount(), request.getPaymentMethod());
-            Payment payment = new Payment(payRequest);
             try {
+                PaymentRequest payRequest = new PaymentRequest(
+                        tryMerchant, tryCustomer, request.getAmount(), request.getPaymentMethod());
+                Payment payment = new Payment(payRequest);
                 paymentDAO.persistPayment(session, payment);
                 session.flush();
                 payRequestDAO.persistPaymentRequest(session, payRequest);
                 session.flush();
                 MerchantAccount merchantAcc = session.find(
-                        MerchantAccount.class, payRequest.getRecipient().getMerchantId());
+                        MerchantAccount.class, payRequest.getRecipient().getMerchantId(),
+                        LockModeType.PESSIMISTIC_WRITE); // CONCURRENCY LOCK-DOWN, ONE TRANSACTION AT A TIME
                 merchantAcc.setPendingBalance(merchantAcc.getPendingBalance().add(payRequest.getAmount()));
                 transaction.commit();
+
                 PayReqResponse payReq = new PayReqResponse(
                         payment.getPaymentId(), payRequest.getPayRequestId(), payRequest.getStatus(),
                         payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
@@ -83,23 +75,17 @@ public class PaymentService {
                 return new PaymentResponse(
                         payment.getPaymentId(), payRequest.getAmount(), payReq);
             } catch (org.hibernate.exception.ConstraintViolationException exception) {
-                String constraintName = exception.getConstraintName();
-                if (constraintName != null) {
-                    if (exception.getConstraintName().contains("valid_pay_request_amount")) {
-                        if (transaction.isActive()) {
-                            transaction.rollback();
-                        }
-                        throw new BadRequestException("Error. Invalid payment amount.");
-                    }
-                    if (exception.getConstraintName().contains("valid_payment_method")) {
-                        if (transaction.isActive()) {
-                            transaction.rollback();
-                        }
-                        throw new BadRequestException("Error. Invalid payment method.");
-                    }
-                }
                 if (transaction.isActive()) {
                     transaction.rollback();
+                }
+                if (exception.getConstraintName() != null) {
+                    String constraint = exception.getConstraintName().toLowerCase();
+                    if (constraint.contains("valid_pay_request_amount")) {
+                        throw new BadRequestException("Error. Invalid payment amount.");
+                    }
+                    if (constraint.contains("valid_payment_method")) {
+                        throw new BadRequestException("Error. Invalid payment method.");
+                    }
                 }
                 throw exception;
             } catch (RuntimeException exception) {

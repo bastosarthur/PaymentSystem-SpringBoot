@@ -34,7 +34,7 @@ public class MerchantController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<MerchantLoginResponse> merchantLogin(@RequestBody MerchantLoginRequest request) {
+    public ResponseEntity<MerchantLoginResponse> merchantLogin(@Valid @RequestBody MerchantLoginRequest request) {
 
         MerchantLoginResponse response = merchantService.merchantLogin(request);
 
