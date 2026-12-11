@@ -30,17 +30,14 @@ public interface WithdrawnRepository extends JpaRepository<Withdrawn, Long> {
             """)
     List<Withdrawn> merchantWithdrawsByStatus(@Param("cnpj") String cnpj, @Param("status") String status);
 
-    public List<Withdrawn> merchantWithdrawsByDate(Session session, String cnpj, LocalDate date) {
-        return session.createQuery("""
-                    FROM Withdrawn
-                    WHERE merchant.cnpj = :cnpj
-                    AND DATE(createdAt) = :date
-                    ORDER BY createdAt DESC
-                    """, Withdrawn.class)
-                .setParameter("cnpj", cnpj)
-                .setParameter("date", date)
-                .getResultList();
-    }
+    @Query("""
+            SELECT w
+            FROM Withdrawn w
+            WHERE w.merchant.cnpj = :cnpj
+            AND DATE(w.createdAt) = :date
+            ORDER BY w.withdrawnId DESC
+            """)
+    List<Withdrawn> merchantWithdrawsByDate(@Param("cnpj") String cnpj, @Param("date") LocalDate date);
 
     public BigDecimal avgMerchantWithdrawnByStatus(Session session, String cnpj, String status) {
         return session.createQuery("""
