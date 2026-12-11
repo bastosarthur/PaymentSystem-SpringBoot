@@ -17,7 +17,7 @@ public interface WithdrawnRepository extends JpaRepository<Withdrawn, Long> {
             SELECT w
             FROM Withdrawn w
             WHERE w.merchant.cnpj = :cnpj
-            ORDER BY w.withdrawnId
+            ORDER BY w.withdrawnId DESC
             """)
     List<Withdrawn> allMerchantWithdraws(@Param("cnpj") String cnpj);
 
