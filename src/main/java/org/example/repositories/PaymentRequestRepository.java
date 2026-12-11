@@ -20,17 +20,6 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
             """)
     List<PaymentRequest> allPaymentRequestsPerPayment(@Param("paymentId") Long paymentId);
 
-    public List<PaymentRequest> allCustomerPayRequests(Session session, Long id) {
-        return session.createNativeQuery("""
-                        SELECT DISTINCT pr.*
-                        FROM payment_system.payment_requests pr
-                        WHERE pr.sender_id = :id
-                        ORDER BY pay_request_id DESC
-                        """, PaymentRequest.class)
-                .setParameter("id", id)
-                .getResultList();
-    }
-
     @Query("""
             SELECT r
             FROM PaymentRequest r
@@ -39,17 +28,15 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
             """)
     List<PaymentRequest> allCustomerPayRequests(@Param("customerId") Long customerId);
 
-    public List<PaymentRequest> customerPayRequestByStatus(Session session, Long id, String status) {
-        return session.createQuery("""
-                        FROM PaymentRequest
-                        WHERE sender.id = :id
-                        AND status = :status
-                        ORDER BY payRequestId DESC
-                        """, PaymentRequest.class)
-                .setParameter("id", id)
-                .setParameter("status", status)
-                .getResultList();
-    }
+    @Query("""
+            SELECT r
+            FROM PaymentRequest r
+            WHERE r.sender.customerId = :customerId
+            AND r.status = :status
+            ORDER BY r.payRequestId DESC
+            """)
+    List<PaymentRequest> customerPayRequestByStatus
+            (@Param("customerId") Long customerId, @Param("status") String status);
 
     public List<PaymentRequest> customerPayRequestByDate(Session session, Long id, LocalDate date) {
         return session.createQuery("""
