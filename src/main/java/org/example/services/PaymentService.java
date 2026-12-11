@@ -27,15 +27,15 @@ public class PaymentService {
     private final MerchantRepository merchantDAO;
     private final CustomerRepository customerDAO;
     private final PaymentRequestRepository payRequestDAO;
-    private final FinancialLedgerDAO ledgerDAO;
-    private final WithdrawnDAO withdrawnDAO;
+    private final FinancialLedgerRepository ledgerDAO;
+    private final WithdrawnRepository withdrawnRepository;
     private static final String passwordRegex = "^(?=.*[A-Z])\\S{8,72}$";
 
-    public PaymentService(PaymentRepository paymentDAO, MerchantRepository merchantDAO, WithdrawnDAO withdrawnDAO,
-                          CustomerRepository customerDAO, PaymentRequestRepository payRequestDAO, FinancialLedgerDAO ledgerDAO) {
+    public PaymentService(PaymentRepository paymentDAO, MerchantRepository merchantDAO, WithdrawnRepository withdrawnRepository,
+                          CustomerRepository customerDAO, PaymentRequestRepository payRequestDAO, FinancialLedgerRepository ledgerDAO) {
         this.paymentDAO = paymentDAO;
         this.merchantDAO = merchantDAO;
-        this.withdrawnDAO = withdrawnDAO;
+        this.withdrawnRepository = withdrawnRepository;
         this.customerDAO = customerDAO;
         this.payRequestDAO = payRequestDAO;
         this.ledgerDAO = ledgerDAO;
