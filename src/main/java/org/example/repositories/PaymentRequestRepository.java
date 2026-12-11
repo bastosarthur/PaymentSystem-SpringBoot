@@ -78,7 +78,7 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
 
     @Query(value = """
             SELECT r.status AS status,
-            ROUND((count(*) * 100.0 / SUM(COUNT(*) OVER ()), 2) AS percentage
+            ROUND((count(*) * 100.0 / SUM(COUNT(*)) OVER ()), 2) AS percentage
             FROM payment_system.payment_requests r
             GROUP BY status
             """, nativeQuery = true)
