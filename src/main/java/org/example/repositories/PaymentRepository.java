@@ -72,90 +72,30 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             JOIN p.paymentRequests r
             WHERE r.status = :rstatus
             AND p.status = :pstatus
+            AND r.payRequestId = (
+                        SELECT MAX(r2.payRequestId)
+                        FROM PaymentRequest r2
+                        WHERE r2.payment = p
+                        AND r2.status = :rstatus)
             """)
-    BigDecimal sumCompletedPayments(@Param("rstatus") String rstatus, @Param("pstatus") String pstatus);
+    BigDecimal sumPaymentsByStatus(@Param("rstatus") String rstatus, @Param("pstatus") String pstatus);
 
-    public BigDecimal avgCompletedPayments(Session session) {
-        return session.createQuery("""
-                        SELECT AVG(r.amount)
-                        FROM Payment p
-                        JOIN PaymentRequest r
-                        ON p.paymentId = r.payment.paymentId
-                        WHERE r.status = :rstatus
-                        AND p.status = :pstatus
-                        """, BigDecimal.class)
-                .setParameter("rstatus", "PAID")
-                .setParameter("pstatus", "APPROVED")
-                .getSingleResultOrNull();
-    }
 
+    // Service needs to convert the return Double of this method into BigDecimal.valueOf()...
     @Query("""
             SELECT COALESCE(AVG(r.amount), 0)
             FROM Payment p
             JOIN p.paymentRequests r
             WHERE r.status = :rstatus
             AND p.status = :pstatus
+            AND r.payRequestId = (
+                        SELECT MAX(r2.payRequestId)
+                        FROM PaymentRequest r2
+                        WHERE r2.payment = p
+                        AND r2.status = :rstatus)
             """)
     Double avgPaymentsByStatus(@Param("rstatus") String rstatus, @Param("pstatus") String pstatus);
 
-    public BigDecimal sumPendingPayments(Session session) {
-        return session.createQuery("""
-                        SELECT SUM(r.amount)
-                        FROM Payment p
-                        JOIN PaymentRequest r
-                        ON p.paymentId = r.payment.paymentId
-                        WHERE p.status = :pstatus
-                        AND r.status = :rstatus
-                        AND r.payRequestId = (
-                            SELECT MAX(r2.payRequestId)
-                            FROM PaymentRequest r2
-                            WHERE r2.payment = p
-                            AND r2.status = :rstatus
-                            )
-                        """, BigDecimal.class)
-                .setParameter("pstatus", "PENDING")
-                .setParameter("rstatus", "PENDING")
-                .getSingleResultOrNull();
-    }
-
-    public BigDecimal avgPendingPayments(Session session) {
-        return session.createQuery("""
-                        SELECT AVG(r.amount)
-                        FROM Payment p
-                        JOIN PaymentRequest r
-                        ON p.paymentId = r.payment.paymentId
-                        WHERE p.status = :pstatus
-                        AND r.status = :rstatus
-                        AND r.payRequestId = (
-                            SELECT MAX(r2.payRequestId)
-                            FROM PaymentRequest r2
-                            WHERE r2.payment = p
-                            AND r2.status = :rstatus
-                            )
-                        """, BigDecimal.class)
-                .setParameter("pstatus", "PENDING")
-                .setParameter("rstatus", "PENDING")
-                .getSingleResultOrNull();
-    }
-
-    public BigDecimal sumFailedPayments(Session session) {
-        return session.createQuery("""
-                        SELECT SUM(r.amount)
-                        FROM Payment p
-                        JOIN PaymentRequest r
-                        on p.paymentId = r.payment.paymentId
-                        WHERE p.status = :pstatus
-                        AND r.status = :rstatus
-                        AND r.payRequestId = (
-                            SELECT MAX(r2.payRequestId)
-                            FROM PaymentRequest r2
-                            WHERE r2.payment = p
-                            AND r2.status = :rstatus)
-                        """, BigDecimal.class)
-                .setParameter("pstatus", "FAILED")
-                .setParameter("rstatus", "EXPIRED")
-                .getSingleResultOrNull();
-    }
 
     public List<Object[]> paymentPercentageByStatus(Session session) {
         return session.createNativeQuery("""
