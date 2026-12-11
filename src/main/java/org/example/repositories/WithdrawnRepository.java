@@ -40,6 +40,7 @@ public interface WithdrawnRepository extends JpaRepository<Withdrawn, Long> {
     List<Withdrawn> merchantWithdrawsByDate(@Param("cnpj") String cnpj, @Param("date") LocalDate date);
 
 
+    // Service needs to pase this return value into BigDecimal.valueOf()...
     @Query("""
             SELECT COALESCE(AVG(w.amount), 0)
             FROM Withdrawn w
@@ -48,17 +49,13 @@ public interface WithdrawnRepository extends JpaRepository<Withdrawn, Long> {
             """)
     Double avgMerchantWithdrawnByStatus(@Param("cnpj") String cnpj, @Param("status") String status);
 
-    public BigDecimal sumMerchantWithdrawnByStatus(Session session, String cnpj, String status) {
-        return session.createQuery("""
-                    SELECT SUM(amount)
-                    FROM Withdrawn
-                    WHERE status = :status
-                    AND merchant.cnpj = :cnpj
-                    """, BigDecimal.class)
-                .setParameter("status", status)
-                .setParameter("cnpj", cnpj)
-                .getSingleResultOrNull();
-    }
+    @Query("""
+            SELECT COALESCE(SUM(w.amount), 0)
+            FROM Withdrawn w
+            WHERE w.merchant.cnpj = :cnpj
+            AND w.status = :status
+            """)
+    BigDecimal sumMerchantWithdrawnByStatus(@Param("cnpj") String cnpj, @Param("status") String status);
 
     public BigDecimal sumAllWithdrawalsByStatus(Session session, String status) {
         return session.createQuery("""
