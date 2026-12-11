@@ -65,19 +65,15 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             """)
     List<Payment> merchantPaymentByStatus(@Param("merchantId") Long merchantId, @Param("status") String status);
 
-    public BigDecimal sumCompletedPayments(Session session) {
-        return session.createQuery("""
-                        SELECT SUM(r.amount)
-                        FROM Payment p
-                        JOIN PaymentRequest r
-                        ON p.paymentId = r.payment.paymentId
-                        WHERE r.status = :rstatus
-                        AND p.status = :pstatus
-                        """, BigDecimal.class)
-                .setParameter("rstatus", "PAID")
-                .setParameter("pstatus", "APPROVED")
-                .getSingleResultOrNull();
-    }
+    // COALESCE() deals with a possible nullPointerException and return 0, if there are no r.amount registered.
+    @Query("""
+            SELECT COALESCE(SUM(r.amount), 0)
+            FROM Payment p
+            JOIN p.paymentRequests r
+            WHERE r.status = :rstatus
+            AND p.status = :pstatus
+            """)
+    BigDecimal sumCompletedPayments(@Param("rstatus") String rstatus, @Param("pstatus") String pstatus);
 
     public BigDecimal avgCompletedPayments(Session session) {
         return session.createQuery("""
