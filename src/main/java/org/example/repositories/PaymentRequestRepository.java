@@ -38,18 +38,14 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
     List<PaymentRequest> customerPayRequestByStatus
             (@Param("customerId") Long customerId, @Param("status") String status);
 
-    public List<PaymentRequest> customerPayRequestByDate(Session session, Long id, LocalDate date) {
-        return session.createQuery("""
-                        FROM PaymentRequest r
-                        WHERE sender.id = :id 
-                        AND DATE(r.createdAt) = :date
-                        ORDER BY payRequestId DESC
-                        """, PaymentRequest.class)
-                .setParameter("id", id)
-                .setParameter("date", date)
-                .getResultList();
-
-    }
+    @Query("""
+            SELECT r
+            FROM PaymentRequest r
+            WHERE r.sender.customerId = :customerId
+            AND DATE(r.createdAt) = :date
+            ORDER BY r.payRequestId DESC
+            """)
+    List<PaymentRequest> customerPayRequestByDate(@Param("customerId") Long customerId, @Param("date") LocalDate date);
 
     public List<PaymentRequest> allMerchantPayRequests(Session session, Long merchantId) {
         return session.createQuery("""
