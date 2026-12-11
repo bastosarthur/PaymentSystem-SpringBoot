@@ -24,15 +24,15 @@ import java.math.BigDecimal;
 public class PaymentService {
 
     private final PaymentDAO paymentDAO;
-    private final MerchantDAO merchantDAO;
-    private final CustomerDAO customerDAO;
+    private final MerchantRepository merchantDAO;
+    private final CustomerRepository customerDAO;
     private final PaymentRequestDAO payRequestDAO;
     private final FinancialLedgerDAO ledgerDAO;
     private final WithdrawnDAO withdrawnDAO;
     private static final String passwordRegex = "^(?=.*[A-Z])\\S{8,72}$";
 
-    public PaymentService(PaymentDAO paymentDAO, MerchantDAO merchantDAO, WithdrawnDAO withdrawnDAO,
-                          CustomerDAO customerDAO, PaymentRequestDAO payRequestDAO, FinancialLedgerDAO ledgerDAO) {
+    public PaymentService(PaymentDAO paymentDAO, MerchantRepository merchantDAO, WithdrawnDAO withdrawnDAO,
+                          CustomerRepository customerDAO, PaymentRequestDAO payRequestDAO, FinancialLedgerDAO ledgerDAO) {
         this.paymentDAO = paymentDAO;
         this.merchantDAO = merchantDAO;
         this.withdrawnDAO = withdrawnDAO;

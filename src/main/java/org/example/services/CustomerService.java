@@ -17,7 +17,7 @@ import org.mindrot.jbcrypt.BCrypt;
 @Service
 public class CustomerService {
 
-    private final CustomerDAO customerDAO;
+    private final CustomerRepository customerDAO;
     private static final String nameRegex =
             "^[\\p{Lu}][\\p{Ll}]*(?:['-][\\p{Lu}]" +
                     "[\\p{Ll}]*)*(?: (?:da|de|do|das|dos|e|[\\p{Lu}][\\p{Ll}]*(?:['-][\\p{Lu}][\\p{Ll}]*)*))*$";
@@ -28,7 +28,7 @@ public class CustomerService {
     private static final String phoneRegex = "^[1-9]{2}9[0-9]{8}$";
     private static final String INVALID_CREDENTIALS_MSG = "Wrong credentials. Please try again.";
 
-    public CustomerService(CustomerDAO customerDAO) {
+    public CustomerService(CustomerRepository customerDAO) {
         this.customerDAO = customerDAO;
     }
 

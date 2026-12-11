@@ -20,20 +20,20 @@ public class Customer {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name = "email", nullable = false)
+    @Column(name = "email", nullable = false, unique = true)
     private String email;
 
-    @Column(name = "phone", nullable = false)
+    @Column(name = "phone", nullable = false, unique = true)
     private String phone;
 
     @Generated(event = EventType.INSERT)
     @Column(name = "created_at", updatable = false, nullable = false, insertable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "cpf", updatable = false, length = 11)
+    @Column(name = "cpf", updatable = false, length = 11, unique = true)
     private String cpf;
 
-    @Column(name = "cnpj", length = 14)
+    @Column(name = "cnpj", length = 14, unique = true)
     private String cnpj;
 
     protected Customer() {}

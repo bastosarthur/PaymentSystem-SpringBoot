@@ -8,7 +8,11 @@ import java.math.BigDecimal;
 public class MerchantAccount {
 
     @Id
-    @OneToOne
+    @Column(name = "merchant_id", nullable = false)
+    private Long id;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @MapsId
     @JoinColumn(name = "merchant_id")
     private Merchant merchant;
 

@@ -16,9 +16,9 @@ import org.example.entities.*;
 @Service
 public class MerchantService {
 
-    private final MerchantDAO merchantDAO;
+    private final MerchantRepository merchantDAO;
 
-    public MerchantService(MerchantDAO merchantDAO) {
+    public MerchantService(MerchantRepository merchantDAO) {
         this.merchantDAO = merchantDAO;
     }
 
