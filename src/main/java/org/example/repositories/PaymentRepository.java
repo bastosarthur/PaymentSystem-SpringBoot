@@ -89,6 +89,15 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
                 .getSingleResultOrNull();
     }
 
+    @Query("""
+            SELECT COALESCE(AVG(r.amount), 0)
+            FROM Payment p
+            JOIN p.paymentRequests r
+            WHERE r.status = :rstatus
+            AND p.status = :pstatus
+            """)
+    Double avgPaymentsByStatus(@Param("rstatus") String rstatus, @Param("pstatus") String pstatus);
+
     public BigDecimal sumPendingPayments(Session session) {
         return session.createQuery("""
                         SELECT SUM(r.amount)
@@ -135,24 +144,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
                         FROM Payment p
                         JOIN PaymentRequest r
                         on p.paymentId = r.payment.paymentId
-                        WHERE p.status = :pstatus
-                        AND r.status = :rstatus
-                        AND r.payRequestId = (
-                            SELECT MAX(r2.payRequestId)
-                            FROM PaymentRequest r2
-                            WHERE r2.payment = p
-                            AND r2.status = :rstatus)
-                        """, BigDecimal.class)
-                .setParameter("pstatus", "FAILED")
-                .setParameter("rstatus", "EXPIRED")
-                .getSingleResultOrNull();
-    }
-
-    public BigDecimal avgFailedPayments(Session session) {
-        return session.createQuery("""
-                        SELECT AVG(r.amount)
-                        FROM Payment p
-                        JOIN p.paymentRequests r
                         WHERE p.status = :pstatus
                         AND r.status = :rstatus
                         AND r.payRequestId = (
