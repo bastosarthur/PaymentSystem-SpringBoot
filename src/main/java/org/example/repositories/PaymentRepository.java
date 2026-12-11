@@ -56,19 +56,14 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             """)
     List<Payment> merchantPaymentsByDate(@Param("merchantId") Long merchantId, @Param("date") LocalDate date);
 
-    public List<Payment> merchantPaymentByStatus(Session session, Long merchantId, String status) {
-        return session.createQuery("""
-                        SELECT DISTINCT p
-                        FROM Payment p
-                        JOIN PaymentRequest r
-                        ON p.paymentId = r.payment.paymentId
-                        WHERE r.recipient.merchantId = :merchantId
-                        AND p.status = :status
-                        """, Payment.class)
-                .setParameter("merchantId", merchantId)
-                .setParameter("status", status)
-                .getResultList();
-    }
+    @Query("""
+            SELECT DISTINCT p
+            FROM Payment p
+            JOIN p.paymentRequests r
+            WHERE r.recipient.merchantId = :merchantId
+            AND p.status = :status
+            """)
+    List<Payment> merchantPaymentByStatus(@Param("merchantId") Long merchantId, @Param("status") String status);
 
     public long countAllPayments(Session session) {
         return session.createQuery("""
