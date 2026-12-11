@@ -96,17 +96,18 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             """)
     Double avgPaymentsByStatus(@Param("rstatus") String rstatus, @Param("pstatus") String pstatus);
 
-
-    public List<Object[]> paymentPercentageByStatus(Session session) {
-        return session.createNativeQuery("""
-                        SELECT
-                            status,
-                            COUNT(*) * 100 / SUM(COUNT(*)) OVER () as percentage
-                        FROM payment_system.payments
-                        GROUP BY status
-                        """, Object[].class)
-                .getResultList();
+    public interface StatusPercentage {
+        String getStatus();
+        Double getPercentage();
     }
+
+    @Query(value = """
+            SELECT p.status AS status,
+            ROUND((count(*) * 100.0 / SUM(COUNT(*)) OVER ()), 2) AS percentage
+            FROM payment_system.payments p
+            GROUP BY status
+            """, nativeQuery = true)
+    List<StatusPercentage> paymentsPercentageByStatus();
 
 
 
