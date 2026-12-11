@@ -76,8 +76,6 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
     List<PaymentRequest> merchantPayRequestsByDate
             (@Param("merchantId") Long merchantId, @Param("date") LocalDate date);
 
-
-
     @Query(value = """
             SELECT r.status AS status,
             ROUND((count(*) * 100.0 / SUM(COUNT(*) OVER ()), 2) AS percentage
@@ -85,20 +83,5 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
             GROUP BY status
             """, nativeQuery = true)
     List<StatusPercentage> payRequestsPercentageByStatus();
-
-    public PaymentRequest findSinglePayRequest(Session session, Long paymentId) {
-        return session.createQuery("""
-                        SELECT pr
-                        FROM PaymentRequest pr
-                        WHERE pr.payment.paymentId = :paymentId
-                        """, PaymentRequest.class)
-                .setParameter("paymentId", paymentId)
-                .setMaxResults(1)
-                .uniqueResult();
-    }
-
-
-
-
 
 }
