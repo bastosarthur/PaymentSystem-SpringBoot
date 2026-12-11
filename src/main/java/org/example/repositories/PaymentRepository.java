@@ -37,32 +37,15 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             WHERE r.sender.customerId = :customerId
             AND DATE(p.createdAt) = :date
             """)
-    List<Payment> customerPaymentsByDate(@Param ("customerId") Long customerId, @Param("date") LocalDate date);
-    /*
-    public List<Payment> allCustomerPayments(Session session, String senderId) {
-    return session.createNativeQuery("""
-                    SELECT DISTINCT p.*
-                    FROM payment_system.payments p
-                    JOIN payment_system.payment_requests r
-                    ON p.payment_id = r.payment_id
-                    WHERE r.sender_id = :sender
-                    """, Payment.class)
-            .setParameter("sender", senderId)
-            .getResultList();
-    }
-     */
+    List<Payment> customerPaymentsByDate(@Param("customerId") Long customerId, @Param("date") LocalDate date);
 
-    public List<Payment> allMerchantReceivedPayments(Session session, Long merchantId) {
-        return session.createNativeQuery("""
-                        SELECT DISTINCT p.*
-                        FROM payment_system.payments p
-                        JOIN payment_system.payment_requests r
-                        ON p.payment_id = r.payment_id
-                        WHERE r.recipient_id = :merchantId
-                        """, Payment.class)
-                .setParameter("merchantId", merchantId)
-                .getResultList();
-    }
+    @Query("""
+            SELECT DISTINCT p
+            FROM Payment p
+            JOIN p.paymentRequests r
+            WHERE r.recipient.merchantId = :merchantId
+            """)
+    List<Payment> allMerchantReceivedPayments(@Param("merchantId") Long merchantId);
 
     public List<Payment> merchantPaymentsByDate(Session session, Long merchantId, LocalDate date) {
         return session.createNativeQuery("""
