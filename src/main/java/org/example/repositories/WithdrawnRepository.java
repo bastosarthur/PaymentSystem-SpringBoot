@@ -57,15 +57,12 @@ public interface WithdrawnRepository extends JpaRepository<Withdrawn, Long> {
             """)
     BigDecimal sumMerchantWithdrawnByStatus(@Param("cnpj") String cnpj, @Param("status") String status);
 
-    public BigDecimal sumAllWithdrawalsByStatus(Session session, String status) {
-        return session.createQuery("""
-                    SELECT SUM(amount)
-                    FROM Withdrawn
-                    WHERE status = :status
-                    """, BigDecimal.class)
-                .setParameter("status", status)
-                .getSingleResultOrNull();
-    }
+    @Query("""
+            SELECT COALESCE(SUM(w.amount), 0)
+            FROM Withdrawn w
+            WHERE w.status = :status
+            """)
+    BigDecimal sumAllWithdrawalsByStatus(@Param("status") String status);
 
 
 
