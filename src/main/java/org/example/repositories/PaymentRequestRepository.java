@@ -1,38 +1,24 @@
 package org.example.repositories;
 
 import org.example.entities.PaymentRequest;
-import org.hibernate.Session;
 import org.springframework.stereotype.Repository;
-import jakarta.annotation.PostConstruct;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Repository
-public class PaymentRequestDAO {
+public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, Long> {
 
-    @PostConstruct
-    public void initialize() {
-        System.out.println("PaymentRequestDAO has been initialized successfully");
-    }
-
-    public void persistPaymentRequest(Session session, PaymentRequest request) {
-        session.persist(request);
-    }
-
-    public PaymentRequest findPaymentRequest(Session session, Long requestId) {
-        return session.find(PaymentRequest.class, requestId);
-    }
-
-    public List<PaymentRequest> findPaymentRequestsPerPayment(Session session, Long paymentId) {
-        return session.createQuery("""
-                        FROM PaymentRequest
-                        WHERE payment.paymentId = :paymentId
-                        ORDER BY payRequestId DESC
-                        """, PaymentRequest.class)
-                .setParameter("paymentId", paymentId)
-                .getResultList();
-    }
+    @Query("""
+            SELECT r
+            FROM PaymentRequest r
+            WHERE r.payment.paymentId = :paymentId
+            ORDER BY r.payRequestId DESC
+            """)
+    List<PaymentRequest> allPaymentRequestsPerPayment(@Param("paymentId") Long paymentId);
 
     public List<PaymentRequest> allCustomerPayRequests(Session session, Long id) {
         return session.createNativeQuery("""
