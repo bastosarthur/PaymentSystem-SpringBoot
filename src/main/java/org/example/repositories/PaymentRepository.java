@@ -1,67 +1,43 @@
 package org.example.repositories;
 
 import org.example.entities.Payment;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import jakarta.annotation.PostConstruct;
-import org.hibernate.Session;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
 @Repository
-public class PaymentDAO {
+public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
-    @PostConstruct
-    public void initialize() {
-        System.out.println("PaymentDAO has been initialized successfully");
-    }
+    @Query("""
+            SELECT DISTINCT p
+            FROM Payment p
+            JOIN p.paymentRequests r
+            WHERE r.sender.customerId = :senderId
+            """)
+    List<Payment> allCustomerPayments(@Param("senderId") Long senderId);
 
-    public void persistPayment(Session session, Payment payment) {
-        session.persist(payment);
-    }
+    @Query("""
+            SELECT DISTINCT p
+            FROM Payment p
+            JOIN p.paymentRequests r
+            WHERE r.sender.customerId = :customerId
+            AND p.status = :status
+            """)
+    List<Payment> customerPaymentsByStatus(@Param("customerId") Long customerId, @Param("status") String status);
 
-    public Payment findPayment(Session session, Long paymentId) {
-        return session.find(Payment.class, paymentId);
-    }
-
-    public List<Payment> allCustomerPayments(Session session, Long senderId) {
-        return session.createQuery("""
-                        SELECT DISTINCT p
-                        FROM Payment p
-                        JOIN p.paymentRequests r
-                        ON r.sender.customerId = :senderId
-                        """, Payment.class)
-                .setParameter("senderId", senderId)
-                .getResultList();
-    }
-
-    public List<Payment> customerPaymentsByStatus(Session session, Long senderId, String status) {
-        return session.createQuery("""
-                        SELECT DISTINCT p
-                        FROM Payment p 
-                        JOIN p.paymentRequests r 
-                        ON r.sender.customerId = :customerId
-                        WHERE p.status = :status
-                        """, Payment.class)
-                .setParameter("customerId", senderId)
-                .setParameter("status", status)
-                .getResultList();
-    }
-
-    public List<Payment> customerPaymentsByDate(Session session, Long senderId, LocalDate date) {
-        return session.createQuery("""
-                        SELECT DISTINCT p
-                        FROM Payment p 
-                        JOIN p.paymentRequests r 
-                        ON r.sender.customerId = :customerId
-                        WHERE DATE(p.createdAt) = :date
-                        """, Payment.class)
-                .setParameter("customerId", senderId)
-                .setParameter("date", date)
-                .getResultList();
-    }
-
+    @Query("""
+            SELECT DISTINCT p
+            FROM Payment p
+            JOIN p.paymentRequests r
+            WHERE r.sender.customerId = :customerId
+            AND DATE(p.createdAt) = :date
+            """)
+    List<Payment> customerPaymentsByDate(@Param ("customerId") Long customerId, @Param("date") LocalDate date);
     /*
     public List<Payment> allCustomerPayments(Session session, String senderId) {
     return session.createNativeQuery("""
