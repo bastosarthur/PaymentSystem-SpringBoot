@@ -96,11 +96,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             """)
     Double avgPaymentsByStatus(@Param("rstatus") String rstatus, @Param("pstatus") String pstatus);
 
-    public interface StatusPercentage {
-        String getStatus();
-        Double getPercentage();
-    }
-
     @Query(value = """
             SELECT p.status AS status,
             ROUND((count(*) * 100.0 / SUM(COUNT(*)) OVER ()), 2) AS percentage
