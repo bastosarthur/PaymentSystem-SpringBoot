@@ -31,6 +31,14 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
                 .getResultList();
     }
 
+    @Query("""
+            SELECT r
+            FROM PaymentRequest r
+            WHERE r.sender.customerId = :customerId
+            ORDER BY r.payRequestId DESC
+            """)
+    List<PaymentRequest> allCustomerPayRequests(@Param("customerId") Long customerId);
+
     public List<PaymentRequest> customerPayRequestByStatus(Session session, Long id, String status) {
         return session.createQuery("""
                         FROM PaymentRequest
