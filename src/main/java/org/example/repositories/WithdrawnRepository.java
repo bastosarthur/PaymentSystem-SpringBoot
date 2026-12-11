@@ -21,17 +21,14 @@ public interface WithdrawnRepository extends JpaRepository<Withdrawn, Long> {
             """)
     List<Withdrawn> allMerchantWithdraws(@Param("cnpj") String cnpj);
 
-    public List<Withdrawn> merchantWithdrawsByStatus(Session session, String cnpj, String status) {
-        return session.createQuery("""
-                    FROM Withdrawn
-                    WHERE merchant.cnpj = :cnpj
-                    AND status = :status
-                    ORDER BY withdrawnId DESC
-                    """, Withdrawn.class)
-                .setParameter("cnpj", cnpj)
-                .setParameter("status", status)
-                .getResultList();
-    }
+    @Query("""
+            SELECT w
+            FROM Withdrawn w
+            WHERE w.merchant.cnpj = :cnpj
+            AND w.status = :status
+            ORDER BY w.withdrawnId DESC
+            """)
+    List<Withdrawn> merchantWithdrawsByStatus(@Param("cnpj") String cnpj, @Param("status") String status);
 
     public List<Withdrawn> merchantWithdrawsByDate(Session session, String cnpj, LocalDate date) {
         return session.createQuery("""
