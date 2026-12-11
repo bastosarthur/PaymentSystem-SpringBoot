@@ -65,23 +65,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             """)
     List<Payment> merchantPaymentByStatus(@Param("merchantId") Long merchantId, @Param("status") String status);
 
-    public long countAllPayments(Session session) {
-        return session.createQuery("""
-                        SELECT COUNT(p)
-                        FROM Payment p
-                        """, Long.class)
-                .getSingleResult();
-    }
-
-    public long countPaymentsByStatus(Session session, String status) {
-        return session.createQuery("""
-                        SELECT COUNT(p)
-                        FROM Payment p
-                        WHERE status = :status
-                        """, Long.class)
-                .getSingleResult();
-    }
-
     public BigDecimal sumCompletedPayments(Session session) {
         return session.createQuery("""
                         SELECT SUM(r.amount)
