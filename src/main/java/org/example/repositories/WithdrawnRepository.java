@@ -3,6 +3,8 @@ package org.example.repositories;
 import org.example.entities.Withdrawn;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,16 +13,13 @@ import java.util.List;
 @Repository
 public interface WithdrawnRepository extends JpaRepository<Withdrawn, Long> {
 
-
-    public List<Withdrawn> allMerchantWithdraws(Session session, String cnpj) {
-        return session.createQuery("""
-                    FROM Withdrawn
-                    WHERE merchant.cnpj = :cnpj
-                    ORDER BY withdrawnId DESC
-                    """, Withdrawn.class)
-                .setParameter("cnpj", cnpj)
-                .getResultList();
-    }
+    @Query("""
+            SELECT w
+            FROM Withdrawn w
+            WHERE w.merchant.cnpj = :cnpj
+            ORDER BY w.withdrawnId
+            """)
+    List<Withdrawn> allMerchantWithdraws(@Param("cnpj") String cnpj);
 
     public List<Withdrawn> merchantWithdrawsByStatus(Session session, String cnpj, String status) {
         return session.createQuery("""
