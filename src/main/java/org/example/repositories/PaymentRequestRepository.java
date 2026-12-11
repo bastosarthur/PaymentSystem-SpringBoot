@@ -65,17 +65,16 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
     List<PaymentRequest> merchantPayRequestsByStatus
             (@Param("merchantId") Long merchantId, @Param("status") String status);
 
-    public List<PaymentRequest> merchantPayRequestByDate(Session session, Long merchantId, LocalDate date) {
-        return session.createQuery("""
-                        FROM PaymentRequest
-                        WHERE recipient.merchantId = :merchantId
-                        AND DATE(createdAt) = :date
-                        ORDER BY createdAt DESC
-                        """, PaymentRequest.class)
-                .setParameter("merchantId", merchantId)
-                .setParameter("date", date)
-                .getResultList();
-    }
+
+    @Query("""
+            SELECT r
+            FROM PaymentRequest r
+            WHERE r.recipient.merchantId = :merchantId
+            AND DATE(r.createdAt) = :date
+            ORDER BY r.createdAt DESC
+            """)
+    List<PaymentRequest> merchantPayRequestsByDate
+            (@Param("merchantId") Long merchantId, @Param("date") LocalDate date);
 
     public List<Object[]> payRequestPercentByStatus(Session session) {
         return session.createNativeQuery("""
