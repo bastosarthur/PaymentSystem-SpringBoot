@@ -14,6 +14,6 @@ public interface MerchantAccountRepository extends JpaRepository<MerchantAccount
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT m from MerchantAccount m WHERE m.id = :id")
-    MerchantAccount findByIfForUpdate(@Param("id") Long id);
+    <Optional>MerchantAccount findByIdForUpdate(@Param("id") Long id);
 
 }
