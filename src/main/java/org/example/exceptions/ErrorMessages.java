@@ -10,4 +10,6 @@ public class ErrorMessages {
     public static final String CNPJ_ALREADY_REGISTERED = "Error: CNPJ already registered.";
     public static final String ACCOUNT_ALREADY_REGISTERED = "Error: Account already registered.";
     public static final String COMPANY_NAME_ALREADY_REGISTERED = "Error: Company name already registered.";
+    public static final String ACCOUNT_NOT_FOUND = "Error: Account not found.";
+
 }

@@ -15,6 +15,9 @@ public class MerchantUpdateRequest {
     @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = INVALID_CREDENTIALS_MSG)
     private String password;
 
+    @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = ValidationPatterns.INVALID_BUSINESS_NAME_FORMAT_MESSAGE)
+    public String name;
+
     @Pattern(regexp = ValidationPatterns.CNPJ_REGEX, message = ValidationPatterns.INVALID_CNPJ_FORMAT_MESSAGE)
     private String cnpj;
 
@@ -46,6 +49,22 @@ public class MerchantUpdateRequest {
 
     public void setPassword(String newPassword) {
         this.password = newPassword;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String newName) {
+        this.name = newName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String newEmail) {
+        this.email = newEmail;
     }
 
     public String getCnpj() {

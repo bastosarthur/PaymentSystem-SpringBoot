@@ -9,5 +9,4 @@ import java.util.Optional;
 public interface CustomerCredentialsRepository extends JpaRepository<CustomerCredentials, Long> {
 
     boolean existsByCustomerId(Long customerId);
-
 }
