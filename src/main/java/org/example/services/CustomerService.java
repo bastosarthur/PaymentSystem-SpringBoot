@@ -64,13 +64,13 @@ public class CustomerService {
     public CustomerLoginResponse customerLogin(CustomerLoginRequest request) {
 
         Customer tryCustomer = customerRep.findByEmailIgnoreCase(request.getEmail())
-                .orElseThrow(() -> new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG));
+                .orElseThrow(InvalidCredentialsException::new);
 
         CustomerCredentials credentials = customerCredRep.findById(tryCustomer.getCustomerId())
-                .orElseThrow(() -> new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG));
+                .orElseThrow(InvalidCredentialsException::new);
 
         if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
-            throw new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG);
+            throw new InvalidCredentialsException();
         }
 
         CustomerLoginResponse response = new CustomerLoginResponse(tryCustomer.getCustomerId(), tryCustomer.getType(),
@@ -88,12 +88,12 @@ public class CustomerService {
     public void updateCustomer(CustomerUpdateRequest request) {
 
         Customer tryCustomer = customerRep.findById(request.getCustomerId())
-                .orElseThrow(() -> new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG));
+                .orElseThrow(InvalidCredentialsException::new);
         CustomerCredentials credentials = customerCredRep.findById(request.getCustomerId())
-                .orElseThrow(() -> new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG));
+                .orElseThrow(InvalidCredentialsException::new);
 
         if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
-            throw new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG);
+            throw new InvalidCredentialsException();
         }
 
         if (request.getName() != null) {

@@ -1,5 +1,6 @@
 package org.example.services;
 
+import org.example.dto.requests.CustomerLoginRequest;
 import org.example.dto.requests.MerchantLoginRequest;
 import org.example.dto.requests.MerchantRegistRequest;
 import org.example.dto.responses.MerchantLoginResponse;
@@ -63,21 +64,22 @@ public class MerchantService {
         merchantAccRep.save(merchantAccount);
     }
 
+    @Transactional(readOnly = true)
     public MerchantLoginResponse merchantLogin(MerchantLoginRequest request) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
-            Merchant tryMerchant = merchantDAO.findMerchantByEmail(session, request.getEmail());
-            if (tryMerchant == null) {
-                throw new BadRequestException(MerchantLoginRequest.WRONG_CREDENTIALS_MSG);
-            }
-            MerchantCredentials credentials = merchantDAO.merchantLogin(session, tryMerchant.getMerchantId());
-            if (credentials == null || !BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
-                throw new BadRequestException(MerchantLoginRequest.WRONG_CREDENTIALS_MSG);
-            }
+        Merchant tryMerchant = merchantRep.findByEmailIgnoreCase(request.getEmail())
+                .orElseThrow(InvalidCredentialsException::new);
 
-            return new MerchantLoginResponse(
-                    tryMerchant.getMerchantId(), tryMerchant.getCnpj(), tryMerchant.getName(), tryMerchant.getEmail(),
-                    tryMerchant.getPhone(), tryMerchant.getAccountNumber(), tryMerchant.getCreatedAt());
+        MerchantCredentials credentials = merchantCredRep.findById(tryMerchant.getMerchantId())
+                .orElseThrow(InvalidCredentialsException::new);
+
+        if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
+            throw new InvalidCredentialsException();
         }
+
+        return new MerchantLoginResponse(
+                tryMerchant.getMerchantId(), tryMerchant.getCnpj(), tryMerchant.getName(), tryMerchant.getEmail(),
+                tryMerchant.getPhone(), tryMerchant.getAccountNumber(), tryMerchant.getCreatedAt());
+
     }
 }
