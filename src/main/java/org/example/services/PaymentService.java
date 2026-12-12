@@ -75,54 +75,33 @@ public class PaymentService {
 
     }
 
+    @Transactional
     public PayReqResponse newPayRequestForPayment(NewPayReqForExistingPayment request) {
-        if (request.getMerchantId() == null || request.getPaymentId() == null ||
-                request.getPaymentMethod() == null || request.getPaymentMethod().isBlank()) {
-            throw new BadRequestException("Error: Invalid request. Please try again");
-        }
-        if (!request.getPaymentMethod().equalsIgnoreCase("PIX") &&
-                !request.getPaymentMethod().equalsIgnoreCase("BOLETO") &&
-                !request.getPaymentMethod().equalsIgnoreCase("CREDIT CARD")) {
-            throw new BadRequestException("Error: Invalid payment method. please try again.");
-        }
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Payment payment = paymentDAO.findPayment(session, request.getPaymentId());
-            if (payment == null) {
-                throw new ResourceNotFoundException("Error: payment not found.");
-            }
-            if (payment.getStatus().equalsIgnoreCase("APPROVED") ||
-                    payment.getStatus().equalsIgnoreCase("FAILED")) {
-                throw new BadRequestException(
-                        "Error: can't create new Payment Request for APPROVED or FAILED Payments");
-            }
-            PaymentRequest oldPayRequest = payRequestDAO.findSinglePayRequest(session, payment.getPaymentId());
-            if (!oldPayRequest.getRecipient().getMerchantId().equals(request.getMerchantId())) {
-                throw new ResourceNotReachableException("Access denied to the requested resource");
-            }
-            PaymentRequest newPayRequest = new PaymentRequest(
-                    oldPayRequest.getRecipient(), oldPayRequest.getSender(), oldPayRequest.getAmount(),
-                    request.getPaymentMethod());
-            newPayRequest.setPayment(payment);
+        Payment payment = paymentRep.findById(request.getPaymentId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.PAYMENT_NOT_FOUND));
 
-            Transaction transaction = session.beginTransaction();
-            try {
-                payRequestDAO.persistPaymentRequest(session, newPayRequest);
-                session.flush();
-                payment.addPaymentRequest(newPayRequest);
-                transaction.commit();
-                return new PayReqResponse(
-                        payment.getPaymentId(), newPayRequest.getPayRequestId(), newPayRequest.getStatus(),
-                        newPayRequest.getRecipient().getMerchantId(), newPayRequest.getSender().getCustomerId(),
-                        newPayRequest.getAmount(), newPayRequest.getPaymentMethod(), newPayRequest.getCreatedAt(),
-                        newPayRequest.getExpirationDate());
-            } catch (RuntimeException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                throw exception;
-            }
+        if (payment.getStatus().equalsIgnoreCase("APPROVED") ||
+                payment.getStatus().equalsIgnoreCase("FAILED")) {
+            throw new InvalidPaymentStateException();
         }
+        PaymentRequest oldPayRequest = payRequestRep.findSinglePaymentRequest(payment.getPaymentId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.PAYMENT_REQUEST_NOT_FOUND));
+        if (!oldPayRequest.getRecipient().getMerchantId().equals(request.getMerchantId())) {
+            throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
+        }
+        PaymentRequest newPayRequest = new PaymentRequest(
+                oldPayRequest.getRecipient(), oldPayRequest.getSender(), oldPayRequest.getAmount(),
+                request.getPaymentMethod());
+        newPayRequest.setPayment(payment);
+
+        payRequestRep.save(newPayRequest);
+        payment.addPaymentRequest(newPayRequest);
+        return new PayReqResponse(
+                payment.getPaymentId(), newPayRequest.getPayRequestId(), newPayRequest.getStatus(),
+                newPayRequest.getRecipient().getMerchantId(), newPayRequest.getSender().getCustomerId(),
+                newPayRequest.getAmount(), newPayRequest.getPaymentMethod(), newPayRequest.getCreatedAt(),
+                newPayRequest.getExpirationDate());
     }
 
     public List<PayReqResponse> allPayReqPerPayment(AllPayReqPerPaymentRequest request) {

@@ -55,4 +55,10 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(exception.getMessage());
     }
+
+    @ExceptionHandler(InvalidPaymentStateException.class)
+    public ResponseEntity<String> handleInvalidPaymentState(InvalidPaymentStateException exception) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
 }

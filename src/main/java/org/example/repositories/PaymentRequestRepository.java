@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, Long> {
@@ -83,5 +84,13 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
             GROUP BY status
             """, nativeQuery = true)
     List<StatusPercentage> payRequestsPercentageByStatus();
+
+    @Query("""
+            SELECT r
+            FROM PaymentRequest r
+            WHERE r.payment.paymentId = :paymentId
+            LIMIT 1
+            """)
+    Optional<PaymentRequest> findSinglePaymentRequest(@Param("paymentId") Long paymentId);
 
 }

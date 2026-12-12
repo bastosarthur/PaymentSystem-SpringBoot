@@ -16,5 +16,9 @@ public class ErrorMessages {
     public static final String MERCHANT_ACCOUNT_NOT_FOUND = "Error: Merchant account not found.";
     public static final String MERCHANT_NOT_FOUND = "Error: Merchant not found.";
     public static final String CUSTOMER_NOT_FOUND = "Error: Customer not found.";
+    public static final String PAYMENT_NOT_FOUND = "Error: Payment not found.";
+    public static final String PAYMENT_REQUEST_NOT_FOUND = "Error: Payment request not found.";
+
+    public static final String ACCESS_DENIED = "Access denied to the requested resource";
 
 }
