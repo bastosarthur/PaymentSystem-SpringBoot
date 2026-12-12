@@ -137,31 +137,26 @@ public class PaymentService {
 
     }
 
+    @Transactional(readOnly = true)
     public List<PayReqResponse> allCustomerPayRequests(AllCustomerPayRequests request) {
-        if (request == null ||
-                request.getCustomerId() == null ||
-                request.getPassword() == null || request.getPassword().isBlank() ||
-                !request.getPassword().matches(passwordRegex)) {
-            throw new BadRequestException("Wrong credentials. Please try again.");
-        }
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            CustomerCredentials credentials = session.find(CustomerCredentials.class, request.getCustomerId());
-            if (credentials == null || !BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
-                throw new BadRequestException("Wrong credentials. Please try again.");
-            }
-            List<PaymentRequest> payReqList =
-                    payRequestDAO.allCustomerPayRequests(session, credentials.getCustomerId());
-
-            List<PayReqResponse> responseList = new ArrayList<>();
-            for (PaymentRequest pr : payReqList) {
-                responseList.add(new PayReqResponse(
-                        pr.getPayment().getPaymentId(), pr.getPayRequestId(), pr.getStatus(),
-                        pr.getRecipient().getMerchantId(), pr.getSender().getCustomerId(), pr.getAmount(),
-                        pr.getPaymentMethod(), pr.getCreatedAt(), pr.getExpirationDate()));
-            }
-            return responseList;
+        List<PaymentRequest> payReqList =
+                payRequestRep.allCustomerPayRequests(request.getCustomerId());
+        if (payReqList.isEmpty()) {
+            throw new ResourceNotFoundException(ErrorMessages.PAYMENT_REQUEST_NOT_FOUND);
         }
+        PaymentRequest singlePayment = payReqList.getFirst();
+        if (!request.getCustomerId().equals(singlePayment.getSender().getCustomerId())) {
+            throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
+        }
+        List<PayReqResponse> responseList = new ArrayList<>();
+        for (PaymentRequest pr : payReqList) {
+            responseList.add(new PayReqResponse(
+                    pr.getPayment().getPaymentId(), pr.getPayRequestId(), pr.getStatus(),
+                    pr.getRecipient().getMerchantId(), pr.getSender().getCustomerId(), pr.getAmount(),
+                    pr.getPaymentMethod(), pr.getCreatedAt(), pr.getExpirationDate()));
+        }
+        return responseList;
     }
 
     public PayReqResponse completePayment(CompletedPaymentRequest request) {
