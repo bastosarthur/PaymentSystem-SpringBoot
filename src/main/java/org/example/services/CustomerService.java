@@ -60,28 +60,28 @@ public class CustomerService {
         customerCredRep.save(credentials);
     }
 
+    @Transactional(readOnly = true)
     public CustomerLoginResponse customerLogin(CustomerLoginRequest request) {
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+        Customer tryCustomer = customerRep.findByEmailIgnoreCase(request.getEmail())
+                .orElseThrow(() -> new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG));
 
-            Customer tryCustomer = customerDAO.findCustomerByEmail(session, request.getEmail());
-            if (tryCustomer == null) {
-                throw new BadRequestException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG);
-            }
-            CustomerCredentials credentials = customerDAO.customerLogin(session, tryCustomer.getCustomerId());
-            if (credentials == null || !BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
-                throw new BadRequestException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG);
-            }
+        CustomerCredentials credentials = customerCredRep.findById(tryCustomer.getCustomerId())
+                .orElseThrow(() -> new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG));
 
-            CustomerLoginResponse response = new CustomerLoginResponse(tryCustomer.getCustomerId(), tryCustomer.getType(),
-                    tryCustomer.getName(), tryCustomer.getEmail(), tryCustomer.getPhone(), tryCustomer.getCreatedAt());
-            if (tryCustomer.getType().equalsIgnoreCase("PERSON")) {
-                response.setCpf(tryCustomer.getCpf());
-                return response;
-            }
-            response.setCnpj(tryCustomer.getCnpj());
+        if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
+            throw new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG);
+        }
+
+        CustomerLoginResponse response = new CustomerLoginResponse(tryCustomer.getCustomerId(), tryCustomer.getType(),
+                tryCustomer.getName(), tryCustomer.getEmail(), tryCustomer.getPhone(), tryCustomer.getCreatedAt());
+        if (tryCustomer.getType().equalsIgnoreCase("PERSON")) {
+            response.setCpf(tryCustomer.getCpf());
             return response;
         }
+        response.setCnpj(tryCustomer.getCnpj());
+        return response;
+
     }
 
     public void updateCustomer(CustomerUpdateRequest request) {
