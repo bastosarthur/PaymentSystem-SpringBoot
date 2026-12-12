@@ -14,7 +14,7 @@ import java.util.Optional;
 public interface MerchantAccountRepository extends JpaRepository<MerchantAccount, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT m from MerchantAccount m WHERE m.id = :id")
-    Optional<MerchantAccount> findByIdForUpdate(@Param("id") Long id);
+    @Query("SELECT m from MerchantAccount m WHERE m.merchantId = :merchantId")
+    Optional<MerchantAccount> findByIdForUpdate(@Param("merchantId") Long merchantId);
 
 }

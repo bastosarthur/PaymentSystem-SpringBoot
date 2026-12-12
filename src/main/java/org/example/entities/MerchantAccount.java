@@ -9,7 +9,7 @@ public class MerchantAccount {
 
     @Id
     @Column(name = "merchant_id", nullable = false)
-    private Long id;
+    private Long merchantId;
 
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId

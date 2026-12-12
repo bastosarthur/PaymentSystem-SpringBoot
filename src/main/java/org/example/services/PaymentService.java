@@ -1,19 +1,15 @@
 package org.example.services;
 
 import jakarta.persistence.LockModeType;
-import org.example.HibernateUtil;
 import org.example.dto.requests.*;
-import org.example.dto.responses.PayReqResponse;
-import org.example.dto.responses.PaymentResponse;
-import org.example.dto.responses.WithdrawResponse;
-import org.hibernate.Session;
-import org.hibernate.Transaction;
-import org.mindrot.jbcrypt.BCrypt;
-import org.springframework.stereotype.Service;
-import jakarta.annotation.PostConstruct;
+import org.example.dto.responses.*;
 import org.example.repositories.*;
 import org.example.exceptions.*;
 import org.example.entities.*;
+import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.stereotype.Service;
+import jakarta.annotation.PostConstruct;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -23,22 +19,26 @@ import java.math.BigDecimal;
 @Service
 public class PaymentService {
 
-    private final PaymentRepository paymentDAO;
-    private final MerchantRepository merchantDAO;
-    private final CustomerRepository customerDAO;
-    private final PaymentRequestRepository payRequestDAO;
-    private final FinancialLedgerRepository ledgerDAO;
-    private final WithdrawnRepository withdrawnRepository;
+    private final PaymentRepository paymentRep;
+    private final MerchantRepository merchantRep;
+    private final MerchantAccountRepository merchantAccRep;
+    private final CustomerRepository customerRep;
+    private final PaymentRequestRepository payRequestRep;
+    private final FinancialLedgerRepository ledgerRep;
+    private final WithdrawnRepository withdrawnRep;
     private static final String passwordRegex = "^(?=.*[A-Z])\\S{8,72}$";
 
-    public PaymentService(PaymentRepository paymentDAO, MerchantRepository merchantDAO, WithdrawnRepository withdrawnRepository,
-                          CustomerRepository customerDAO, PaymentRequestRepository payRequestDAO, FinancialLedgerRepository ledgerDAO) {
-        this.paymentDAO = paymentDAO;
-        this.merchantDAO = merchantDAO;
-        this.withdrawnRepository = withdrawnRepository;
-        this.customerDAO = customerDAO;
-        this.payRequestDAO = payRequestDAO;
-        this.ledgerDAO = ledgerDAO;
+    public PaymentService(PaymentRepository paymentRep, MerchantRepository merchantRep,
+                          WithdrawnRepository withdrawnRep, CustomerRepository customerRep,
+                          PaymentRequestRepository payRequestRep, FinancialLedgerRepository ledgerRep,
+                          MerchantAccountRepository merchantAccRep) {
+        this.paymentRep = paymentRep;
+        this.merchantRep = merchantRep;
+        this.withdrawnRep = withdrawnRep;
+        this.customerRep = customerRep;
+        this.payRequestRep = payRequestRep;
+        this.ledgerRep = ledgerRep;
+        this.merchantAccRep = merchantAccRep;
     }
 
     @PostConstruct
@@ -46,58 +46,33 @@ public class PaymentService {
         System.out.println("PaymentService has been initialized successfully");
     }
 
+    @Transactional
     public PaymentResponse createPayment(NewPayment request) {
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+        Merchant tryMerchant = merchantRep.findById(request.getRecipientId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.MERCHANT_NOT_FOUND));
+        Customer tryCustomer = customerRep.findById(request.getPayerId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND));
 
-            Merchant tryMerchant = session.find(Merchant.class, request.getRecipientId());
-            Customer tryCustomer = session.find(Customer.class, request.getPayerId());
-            if (tryMerchant == null || tryCustomer == null) {
-                throw new ResourceNotFoundException("Customer or Business not found. Please try again");
-            }
-            Transaction transaction = session.beginTransaction();
-            try {
-                PaymentRequest payRequest = new PaymentRequest(
-                        tryMerchant, tryCustomer, request.getAmount(), request.getPaymentMethod());
-                Payment payment = new Payment(payRequest);
-                paymentDAO.persistPayment(session, payment);
-                session.flush();
-                payRequestDAO.persistPaymentRequest(session, payRequest);
-                session.flush();
-                MerchantAccount merchantAcc = session.find(
-                        MerchantAccount.class, payRequest.getRecipient().getMerchantId(),
-                        LockModeType.PESSIMISTIC_WRITE); // CONCURRENCY LOCK-DOWN, ONE TRANSACTION AT A TIME
-                merchantAcc.setPendingBalance(merchantAcc.getPendingBalance().add(payRequest.getAmount()));
-                transaction.commit();
+        PaymentRequest payRequest = new PaymentRequest(
+                tryMerchant, tryCustomer, request.getAmount(), request.getPaymentMethod());
+        Payment payment = new Payment(payRequest);
+        paymentRep.save(payment);
+        payRequestRep.save(payRequest);
 
-                PayReqResponse payReq = new PayReqResponse(
-                        payment.getPaymentId(), payRequest.getPayRequestId(), payRequest.getStatus(),
-                        payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
-                        payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
-                        payRequest.getExpirationDate());
-                return new PaymentResponse(
-                        payment.getPaymentId(), payRequest.getAmount(), payReq);
-            } catch (org.hibernate.exception.ConstraintViolationException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                if (exception.getConstraintName() != null) {
-                    String constraint = exception.getConstraintName().toLowerCase();
-                    if (constraint.contains("valid_pay_request_amount")) {
-                        throw new BadRequestException("Error. Invalid payment amount.");
-                    }
-                    if (constraint.contains("valid_payment_method")) {
-                        throw new BadRequestException("Error. Invalid payment method.");
-                    }
-                }
-                throw exception;
-            } catch (RuntimeException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                throw exception;
-            }
-        }
+        MerchantAccount merchantAcc = merchantAccRep.findByIdForUpdate(request.getRecipientId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.MERCHANT_ACCOUNT_NOT_FOUND));
+
+        merchantAcc.setPendingBalance(merchantAcc.getPendingBalance().add(payRequest.getAmount()));
+
+        PayReqResponse payReq = new PayReqResponse(
+                payment.getPaymentId(), payRequest.getPayRequestId(), payRequest.getStatus(),
+                payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
+                payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
+                payRequest.getExpirationDate());
+        return new PaymentResponse(
+                payment.getPaymentId(), payRequest.getAmount(), payReq);
+
     }
 
     public PayReqResponse newPayRequestForPayment(NewPayReqForExistingPayment request) {
