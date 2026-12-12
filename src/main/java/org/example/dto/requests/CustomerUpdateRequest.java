@@ -2,13 +2,12 @@ package org.example.dto.requests;
 
 import jakarta.validation.constraints.*;
 import org.example.dto.ValidationPatterns;
+import org.example.exceptions.InvalidCredentialsException;
 
 public class CustomerUpdateRequest {
 
-    public static final String INVALID_CREDENTIALS_MSG = "Invalid credentials. Please try again.";
-
-    @NotNull(message = "CustomerID is required.")
-    @Min(value = 10000, message = INVALID_CREDENTIALS_MSG)
+    @NotNull(message = InvalidCredentialsException.INVALID_CREDENTIALS_MSG)
+    @Min(value = 10000, message = InvalidCredentialsException.INVALID_CREDENTIALS_MSG)
     private Long customerId;
 
     @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = ValidationPatterns.INVALID_NAME_FORMAT_MESSAGE)
@@ -23,8 +22,8 @@ public class CustomerUpdateRequest {
     @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = ValidationPatterns.INVALID_PHONE_FORMAT_MESSAGE)
     private String phone;
 
-    @NotBlank(message = "Password is required.")
-    @Size(min = 8, max = 72, message = INVALID_CREDENTIALS_MSG)
+    @NotBlank(message = InvalidCredentialsException.INVALID_CREDENTIALS_MSG)
+    @Size(min = 8, max = 72, message = InvalidCredentialsException.INVALID_CREDENTIALS_MSG)
     private String password;
 
     @Size(min = 8, max = 72, message = ValidationPatterns.INVALID_NEW_PASSWORD_FORMAT_MESSAGE)
@@ -33,7 +32,7 @@ public class CustomerUpdateRequest {
 
     protected CustomerUpdateRequest() {}
 
-    @AssertTrue
+    @AssertTrue(message = "Error: Exactly one field must be provided for update.")
     public boolean isSingleUpdatableFieldProvided() {
         int count = 0;
         if (name != null && !name.isBlank()) count++;

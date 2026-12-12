@@ -29,7 +29,7 @@ public class CustomerLoginResponse {
         return customerId;
     }
 
-    public void setId(Long newCustomerId) {
+    public void setCustomerId(Long newCustomerId) {
         this.customerId = newCustomerId;
     }
 
@@ -54,7 +54,7 @@ public class CustomerLoginResponse {
     }
 
     public void setCnpj(String newCnpj) {
-        this.cnpj = cnpj;
+        this.cnpj = newCnpj;
     }
 
     public String getName() {

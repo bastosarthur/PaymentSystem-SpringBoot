@@ -10,11 +10,11 @@ public class ValidationPatterns {
     public static final String PASSWORD_REGEX = "^(?=.*[A-Z])\\S{8,72}$";
     public static final String CPF_REGEX = "^\\d{11}$";
     public static final String PHONE_REGEX = "^[1-9]{2}9[0-9]{8}$";
-    public static final String ACC_NUMBER_REGEX = "^[1-9]{8}$";
+    public static final String ACC_NUMBER_REGEX = "^[1-9]\\d{7}$";
 
 
     public static final String INVALID_NAME_FORMAT_MESSAGE = "Error: Invalid name format.";
-    public static final String INVALID_BUSINESS_NAME_FORMAT_MESSAGE = "Error: Invalid name format.";
+    public static final String INVALID_BUSINESS_NAME_FORMAT_MESSAGE = "Error: Invalid company name format.";
     public static final String INVALID_CNPJ_FORMAT_MESSAGE = "Error: Invalid CNPJ format.";
     public static final String INVALID_EMAIL_FORMAT_MESSAGE = "Error: Invalid email format.";
     public static final String INVALID_CPF_FORMAT_MESSAGE = "Error: Invalid CPF format.";

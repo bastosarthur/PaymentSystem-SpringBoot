@@ -46,7 +46,7 @@ public class CustomerRegistRequest {
             return cpf != null && !cpf.isBlank();
         }
         if (type.equalsIgnoreCase("BUSINESS")) {
-            return cnpj != null && !cpf.isBlank();
+            return cnpj != null && !cnpj.isBlank();
         }
         return true; // Let @Pattern on 'type' report invalid values
     }

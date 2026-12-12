@@ -2,21 +2,20 @@ package org.example.dto.requests;
 
 import jakarta.validation.constraints.*;
 import org.example.dto.ValidationPatterns;
+import org.example.exceptions.InvalidCredentialsException;
 
 public class MerchantUpdateRequest {
 
-    public static final String INVALID_CREDENTIALS_MSG = "Invalid credentials. Please try again.";
-
-    @NotNull(message = INVALID_CREDENTIALS_MSG)
-    @Min(value = 1000, message = INVALID_CREDENTIALS_MSG)
+    @NotNull(message = InvalidCredentialsException.INVALID_CREDENTIALS_MSG)
+    @Min(value = 1000, message = InvalidCredentialsException.INVALID_CREDENTIALS_MSG)
     private Long merchantId;
 
-    @NotBlank(message = INVALID_CREDENTIALS_MSG)
-    @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = INVALID_CREDENTIALS_MSG)
+    @NotBlank(message = InvalidCredentialsException.INVALID_CREDENTIALS_MSG)
+    @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = InvalidCredentialsException.INVALID_CREDENTIALS_MSG)
     private String password;
 
     @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = ValidationPatterns.INVALID_BUSINESS_NAME_FORMAT_MESSAGE)
-    public String name;
+    private String name;
 
     @Pattern(regexp = ValidationPatterns.CNPJ_REGEX, message = ValidationPatterns.INVALID_CNPJ_FORMAT_MESSAGE)
     private String cnpj;
@@ -87,7 +86,7 @@ public class MerchantUpdateRequest {
         return accountNumber;
     }
 
-    public void setNewAccountNumber(String newAccountNumber) {
+    public void setAccountNumber(String newAccountNumber) {
         this.accountNumber = newAccountNumber;
     }
 
