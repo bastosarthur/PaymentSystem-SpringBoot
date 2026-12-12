@@ -84,58 +84,40 @@ public class CustomerService {
 
     }
 
+    @Transactional
     public void updateCustomer(CustomerUpdateRequest request) {
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Customer tryCustomer = session.find(Customer.class, request.getCustomerId());
-            CustomerCredentials credentials = session.find(
-                    CustomerCredentials.class, request.getCustomerId());
-            if (tryCustomer == null ||
-                    credentials == null ||
-                    !BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
-                throw new BadRequestException("Wrong credentials. Please try again.");
+        Customer tryCustomer = customerRep.findById(request.getCustomerId())
+                .orElseThrow(() -> new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG));
+        CustomerCredentials credentials = customerCredRep.findById(request.getCustomerId())
+                .orElseThrow(() -> new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG));
+
+        if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
+            throw new InvalidCredentialsException(CustomerLoginRequest.WRONG_CREDENTIALS_MSG);
+        }
+
+        if (request.getName() != null) {
+            tryCustomer.setName(request.getName());
+        }
+        if ("BUSINESS".equalsIgnoreCase(tryCustomer.getType()) && request.getCnpj() != null &&
+                !customerRep.existsByCnpj(request.getCnpj())) {
+            tryCustomer.setCnpj(request.getCnpj());
+        }
+        if (request.getEmail() != null) {
+            if (customerRep.existsByEmailIgnoreCase(request.getEmail())) {
+                throw new ResourceAlreadyRegisteredException("New email already registered.");
             }
-            Transaction transaction = session.beginTransaction();
-            try {
-                if (request.getName() != null) {
-                    tryCustomer.setName(request.getName());
-                }
-                if (request.getCnpj() != null) {
-                    tryCustomer.setCnpj(request.getCnpj());
-                }
-                if (request.getEmail() != null) {
-                    tryCustomer.setEmail(request.getEmail());
-                }
-                if (request.getPhone() != null) {
-                    tryCustomer.setPhone(request.getPhone());
-                }
-                if (request.getUpdatePassword() != null) {
-                    credentials.setPassword(BCrypt.hashpw(request.getUpdatePassword(), BCrypt.gensalt()));
-                }
-                transaction.commit();
-            } catch (org.hibernate.exception.ConstraintViolationException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                String constraintName = exception.getConstraintName();
-                if (constraintName != null) {
-                    if (constraintName.contains("unique_customer_cnpj")) {
-                        throw new ResourceAlreadyRegisteredException("Error. New CNPJ is already registered.");
-                    }
-                    if (constraintName.contains("unique_customer_email")) {
-                        throw new ResourceAlreadyRegisteredException("Error. New email is already registered.");
-                    }
-                    if (constraintName.contains("unique_customer_phone")) {
-                        throw new ResourceAlreadyRegisteredException("Error. New phone number already registered.");
-                    }
-                }
-                throw exception;
-            } catch (RuntimeException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                throw exception;
+            tryCustomer.setEmail(request.getEmail());
+        }
+        if (request.getPhone() != null) {
+            if (customerRep.existsByPhone(request.getPhone())) {
+                throw new ResourceAlreadyRegisteredException("New phone already registered.");
             }
+            tryCustomer.setPhone(request.getPhone());
+        }
+        if (request.getUpdatePassword() != null) {
+            credentials.setPassword(BCrypt.hashpw(request.getUpdatePassword(), BCrypt.gensalt()));
         }
     }
+
 }
