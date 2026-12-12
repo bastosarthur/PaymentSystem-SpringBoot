@@ -1,15 +1,13 @@
 package org.example.services;
 
-import org.example.repositories.*;
-import org.example.dto.requests.CustomerLoginRequest;
-import org.example.dto.requests.CustomerRegistRequest;
-import org.example.dto.requests.CustomerUpdateRequest;
+import org.example.repositories.CustomerRepository;
+import org.example.repositories.CustomerCredentialsRepository;
+import org.example.dto.requests.*;
 import org.example.dto.responses.CustomerLoginResponse;
 import org.example.entities.*;
 import org.example.exceptions.*;
-import org.hibernate.Session;
-import org.hibernate.Transaction;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.PostConstruct;
 import org.example.*;
 import org.mindrot.jbcrypt.BCrypt;
@@ -17,19 +15,12 @@ import org.mindrot.jbcrypt.BCrypt;
 @Service
 public class CustomerService {
 
-    private final CustomerRepository customerDAO;
-    private static final String nameRegex =
-            "^[\\p{Lu}][\\p{Ll}]*(?:['-][\\p{Lu}]" +
-                    "[\\p{Ll}]*)*(?: (?:da|de|do|das|dos|e|[\\p{Lu}][\\p{Ll}]*(?:['-][\\p{Lu}][\\p{Ll}]*)*))*$";
-    private static final String cnpjRegex = "^\\d{14}$";
-    private static final String emailRegex = "^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$";
-    private static final String passwordRegex = "^(?=.*[A-Z])\\S{8,72}$";
-    private static final String cpfRegex = "^\\d{11}$";
-    private static final String phoneRegex = "^[1-9]{2}9[0-9]{8}$";
-    private static final String INVALID_CREDENTIALS_MSG = "Wrong credentials. Please try again.";
+    private final CustomerRepository customerRep;
+    private final CustomerCredentialsRepository customerCredRep;
 
-    public CustomerService(CustomerRepository customerDAO) {
-        this.customerDAO = customerDAO;
+    public CustomerService(CustomerRepository customerRep, CustomerCredentialsRepository customerCredRep) {
+        this.customerRep = customerRep;
+        this.customerCredRep = customerCredRep;
     }
 
     @PostConstruct
@@ -37,57 +28,36 @@ public class CustomerService {
         System.out.println("CustomerService has been initialized successfully");
     }
 
+
+    @Transactional
     public void registerCustomer(CustomerRegistRequest request) {
         String type = request.getType().toUpperCase();
         Customer newCustomer = new Customer(type, request.getName(), request.getEmail(), request.getPhone());
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            if (type.equals("PERSON")) {
-                if (customerDAO.findCustomerByCpf(session, request.getCpf()) != null) {
-                    throw new ResourceAlreadyRegisteredException("Error. Cpf already registered.");
-                }
-                newCustomer.setCpf(request.getCpf());
-            } else if (type.equals("BUSINESS")) {
-                if (customerDAO.findCustomerByCnpj(session, request.getCnpj()) != null) {
-                    throw new ResourceAlreadyRegisteredException("Error. CNPJ already registered.");
-                }
-                newCustomer.setCnpj(request.getCnpj());
-            }
-            Transaction transaction = session.beginTransaction();
-            try {
-                customerDAO.persistCustomer(session, newCustomer);
-                session.flush();
-                String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
-                CustomerCredentials credentials = new CustomerCredentials(newCustomer.getCustomerId(), hashedPassword);
-                customerDAO.persistCustomerCredentials(session, credentials);
-                transaction.commit();
-            } catch (org.hibernate.exception.ConstraintViolationException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                String constraintName = exception.getConstraintName();
-                if (constraintName != null) {
-                    if (exception.getConstraintName().contains("unique_customer_email")) {
-                        throw new ResourceAlreadyRegisteredException("Error. Email already registered.");
-                    }
-                    if (exception.getConstraintName().contains("unique_customer_phone")) {
-                        throw new ResourceAlreadyRegisteredException("Error. Phone already registered.");
-                    }
-                    if (exception.getConstraintName().contains("unique_customer_cpf")) {
-                        throw new ResourceAlreadyRegisteredException("Error. CPF already registered.");
-                    }
-                    if (exception.getConstraintName().contains("unique_customer_cnpj")) {
-                        throw new ResourceAlreadyRegisteredException("Error. CNPJ already registered.");
-                    }
-                }
-                throw exception;
-            } catch (RuntimeException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                throw exception;
-            }
+        if (customerRep.existsByEmailIgnoreCase(request.getEmail())) {
+            throw new ResourceAlreadyRegisteredException("Error: Email already registered.");
         }
+
+        if (customerRep.existsByPhone(request.getPhone())) {
+            throw new ResourceAlreadyRegisteredException("Error: Phone already registered.");
+        }
+
+        if (type.equals("PERSON")) {
+            if (customerRep.existsByCpf(request.getCpf())) {
+                throw new ResourceAlreadyRegisteredException("Error: Cpf already registered.");
+            }
+            newCustomer.setCpf(request.getCpf());
+        } else if (type.equals("BUSINESS")) {
+            if (customerRep.existsByCnpj(request.getCnpj())) {
+                throw new ResourceAlreadyRegisteredException("Error: CNPJ already registered.");
+            }
+            newCustomer.setCnpj(request.getCnpj());
+        }
+
+        customerRep.save(newCustomer);
+        String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
+        CustomerCredentials credentials = new CustomerCredentials(newCustomer.getCustomerId(), hashedPassword);
+        customerCredRep.save(credentials);
     }
 
     public CustomerLoginResponse customerLogin(CustomerLoginRequest request) {
