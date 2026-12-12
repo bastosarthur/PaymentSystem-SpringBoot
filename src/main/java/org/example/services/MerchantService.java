@@ -3,9 +3,8 @@ package org.example.services;
 import org.example.dto.requests.MerchantLoginRequest;
 import org.example.dto.requests.MerchantRegistRequest;
 import org.example.dto.responses.MerchantLoginResponse;
-import org.hibernate.Session;
-import org.hibernate.Transaction;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.PostConstruct;
 import org.example.*;
 import org.mindrot.jbcrypt.BCrypt;
@@ -16,10 +15,15 @@ import org.example.entities.*;
 @Service
 public class MerchantService {
 
-    private final MerchantRepository merchantDAO;
+    private final MerchantRepository merchantRep;
+    private final MerchantCredentialsRepository merchantCredRep;
+    private final MerchantAccountRepository merchantAccRep;
 
-    public MerchantService(MerchantRepository merchantDAO) {
-        this.merchantDAO = merchantDAO;
+    public MerchantService(MerchantRepository merchantRep, MerchantCredentialsRepository merchantCredRep,
+                           MerchantAccountRepository merchantAccRep) {
+        this.merchantRep = merchantRep;
+        this.merchantCredRep = merchantCredRep;
+        this.merchantAccRep = merchantAccRep;
     }
 
     @PostConstruct
@@ -27,55 +31,36 @@ public class MerchantService {
         System.out.println("MerchantService has been initialized successfully.");
     }
 
+    @Transactional
     public void registerMerchant(MerchantRegistRequest request) {
+
+        if (merchantRep.existsByCnpj(request.getCnpj())) {
+            throw new ResourceAlreadyRegisteredException("Error: CNPJ already registered.");
+        }
+        if (merchantRep.existsByPhone(request.getPhone())) {
+            throw new ResourceAlreadyRegisteredException("Error: Phone already registered.");
+        }
+        if (merchantRep.existsByAccountNumber(request.getAccNumber())) {
+            throw new ResourceAlreadyRegisteredException("Error: Account Number already registered.");
+        }
+        if (merchantRep.existsByNameIgnoreCase(request.getName())) {
+            throw new ResourceAlreadyRegisteredException("Error: Company name already registered.");
+        }
+        if (merchantRep.existsByEmailIgnoreCase(request.getEmail())) {
+            throw new ResourceAlreadyRegisteredException("Error: Email already registered.");
+        }
 
         Merchant merchant = new Merchant(request.getCnpj(), request.getName(), request.getEmail(),
                 request.getPhone(), request.getAccNumber());
         String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Merchant tryMerchant = merchantDAO.findMerchantByCnpj(session, request.getCnpj());
-            if (tryMerchant != null) {
-                throw new ResourceAlreadyRegisteredException("Error. CNPJ already registered.");
-            }
-            Transaction transaction = session.beginTransaction();
-            try {
-                merchantDAO.persistMerchant(session, merchant);
-                session.flush();
-                MerchantCredentials credentials = new MerchantCredentials(merchant.getMerchantId(), hashedPassword);
-                MerchantAccount merchantAccount = new MerchantAccount(merchant);
-                merchantDAO.persistMerchantCredentials(session, credentials);
-                merchantDAO.persistMerchantAccount(session, merchantAccount);
-                transaction.commit();
-            } catch (org.hibernate.exception.ConstraintViolationException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                if (exception.getConstraintName() != null) {
-                    String constraint = exception.getConstraintName().toLowerCase();
-                    if (constraint.contains("unique_account_number")) {
-                        throw new ResourceAlreadyRegisteredException("Error. Account number already registered.");
-                    }
-                    if (constraint.contains("unique_merchant_email")) {
-                        throw new ResourceAlreadyRegisteredException("Error. Email already registered.");
-                    }
-                    if (constraint.contains("unique_merchant_name")) {
-                        throw new ResourceAlreadyRegisteredException("Error. Company name already registered.");
-                    }
-                    if (constraint.contains("unique_merchant_phone")) {
-                        throw new ResourceAlreadyRegisteredException("Error. Phone already registered.");
-                    }
-                    if (constraint.contains("unique_merchant_cnpj")) {
-                        throw new ResourceAlreadyRegisteredException("Error. CNPJ already registered.");
-                    }
-                }
-                throw exception;
-            } catch (RuntimeException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                throw exception;
-            }
-        }
+
+        merchantRep.save(merchant);
+
+        MerchantCredentials credentials = new MerchantCredentials(merchant.getMerchantId(), hashedPassword);
+        MerchantAccount merchantAccount = new MerchantAccount(merchant);
+
+        merchantCredRep.save(credentials);
+        merchantAccRep.save(merchantAccount);
     }
 
     public MerchantLoginResponse merchantLogin(MerchantLoginRequest request) {
@@ -95,10 +80,4 @@ public class MerchantService {
                     tryMerchant.getPhone(), tryMerchant.getAccountNumber(), tryMerchant.getCreatedAt());
         }
     }
-
-
-
-
-
-
 }
