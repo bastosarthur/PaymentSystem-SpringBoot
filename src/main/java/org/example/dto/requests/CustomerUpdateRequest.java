@@ -5,28 +5,30 @@ import org.example.dto.ValidationPatterns;
 
 public class CustomerUpdateRequest {
 
+    public static final String INVALID_CREDENTIALS_MSG = "Invalid credentials. Please try again.";
+
     @NotNull(message = "CustomerID is required.")
-    @Min(value = 10000, message = "Invalid CustomerId format.")
+    @Min(value = 10000, message = INVALID_CREDENTIALS_MSG)
     private Long customerId;
 
-    @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = "Invalid name format.")
+    @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = ValidationPatterns.INVALID_NAME_FORMAT_MESSAGE)
     private String name;
 
-    @Pattern(regexp = ValidationPatterns.CNPJ_REGEX, message = "Invalid CNPJ format.")
+    @Pattern(regexp = ValidationPatterns.CNPJ_REGEX, message = ValidationPatterns.INVALID_CNPJ_FORMAT_MESSAGE)
     private String cnpj;
 
-    @Pattern(regexp = ValidationPatterns.EMAIL_REGEX, message = "Invalid email format.")
+    @Pattern(regexp = ValidationPatterns.EMAIL_REGEX, message = ValidationPatterns.INVALID_EMAIL_FORMAT_MESSAGE)
     private String email;
 
-    @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = "Invalid phone format.")
+    @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = ValidationPatterns.INVALID_PHONE_FORMAT_MESSAGE)
     private String phone;
 
     @NotBlank(message = "Password is required.")
-    @Size(min = 8, max = 72, message = "Invalid password format.")
+    @Size(min = 8, max = 72, message = INVALID_CREDENTIALS_MSG)
     private String password;
 
-    @Size(min = 8, max = 72, message = "Invalid new password format")
-    @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = "Invalid new password format.")
+    @Size(min = 8, max = 72, message = ValidationPatterns.INVALID_NEW_PASSWORD_FORMAT_MESSAGE)
+    @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = ValidationPatterns.INVALID_NEW_PASSWORD_FORMAT_MESSAGE)
     private String updatePassword;
 
     protected CustomerUpdateRequest() {}

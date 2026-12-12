@@ -1,6 +1,5 @@
 package org.example.services;
 
-import org.example.dto.requests.CustomerLoginRequest;
 import org.example.dto.requests.MerchantLoginRequest;
 import org.example.dto.requests.MerchantRegistRequest;
 import org.example.dto.responses.MerchantLoginResponse;
@@ -82,4 +81,6 @@ public class MerchantService {
                 tryMerchant.getPhone(), tryMerchant.getAccountNumber(), tryMerchant.getCreatedAt());
 
     }
+
+
 }

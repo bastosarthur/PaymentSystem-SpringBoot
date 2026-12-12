@@ -99,8 +99,10 @@ public class CustomerService {
         if (request.getName() != null) {
             tryCustomer.setName(request.getName());
         }
-        if ("BUSINESS".equalsIgnoreCase(tryCustomer.getType()) && request.getCnpj() != null &&
-                !customerRep.existsByCnpj(request.getCnpj())) {
+        if ("BUSINESS".equalsIgnoreCase(tryCustomer.getType()) && request.getCnpj() != null) {
+            if (customerRep.existsByCnpj(request.getCnpj())) {
+                throw new ResourceAlreadyRegisteredException(ErrorMessages.CNPJ_ALREADY_REGISTERED);
+            }
             tryCustomer.setCnpj(request.getCnpj());
         }
         if (request.getEmail() != null) {

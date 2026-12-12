@@ -12,5 +12,15 @@ public class ValidationPatterns {
     public static final String PHONE_REGEX = "^[1-9]{2}9[0-9]{8}$";
     public static final String ACC_NUMBER_REGEX = "^[1-9]{8}$";
 
+
+    public static final String INVALID_NAME_FORMAT_MESSAGE = "Error: Invalid name format.";
+    public static final String INVALID_BUSINESS_NAME_FORMAT_MESSAGE = "Error: Invalid name format.";
+    public static final String INVALID_CNPJ_FORMAT_MESSAGE = "Error: Invalid CNPJ format.";
+    public static final String INVALID_EMAIL_FORMAT_MESSAGE = "Error: Invalid email format.";
+    public static final String INVALID_CPF_FORMAT_MESSAGE = "Error: Invalid CPF format.";
+    public static final String INVALID_PHONE_FORMAT_MESSAGE = "Error: Invalid phone format.";
+    public static final String INVALID_ACCOUNT_FORMAT_MESSAGE = "Error: Invalid account number format.";
+    public static final String INVALID_NEW_PASSWORD_FORMAT_MESSAGE = "Error: Invalid new password format.";
+
     private ValidationPatterns() {}
 }

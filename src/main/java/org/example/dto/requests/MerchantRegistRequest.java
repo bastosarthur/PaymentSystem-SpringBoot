@@ -6,27 +6,27 @@ import org.example.dto.ValidationPatterns;
 public class MerchantRegistRequest {
 
     @NotBlank(message = "CNPJ required.")
-    @Pattern(regexp = ValidationPatterns.CNPJ_REGEX, message = "Wrong CNPJ format. Must have 14 digits.")
+    @Pattern(regexp = ValidationPatterns.CNPJ_REGEX, message = ValidationPatterns.INVALID_CNPJ_FORMAT_MESSAGE)
     private String cnpj;
 
     @NotBlank(message = "Company name required.")
-    @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = "Wrong company name format.")
+    @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = ValidationPatterns.INVALID_BUSINESS_NAME_FORMAT_MESSAGE)
     private String name;
 
     @NotBlank(message = "Email required.")
-    @Pattern(regexp = ValidationPatterns.EMAIL_REGEX, message = "Wrong email format")
+    @Pattern(regexp = ValidationPatterns.EMAIL_REGEX, message = ValidationPatterns.INVALID_EMAIL_FORMAT_MESSAGE)
     private String email;
 
     @NotBlank(message = "Phone required.")
-    @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = "Wrong phone format. Must have 11 digits")
+    @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = ValidationPatterns.INVALID_PHONE_FORMAT_MESSAGE)
     private String phone;
 
     @NotBlank(message = "Bank account number required.")
-    @Pattern(regexp = ValidationPatterns.ACC_NUMBER_REGEX, message = "Invalid bank account number format.")
+    @Pattern(regexp = ValidationPatterns.ACC_NUMBER_REGEX, message = ValidationPatterns.INVALID_ACCOUNT_FORMAT_MESSAGE)
     private String accNumber;
 
     @NotBlank(message = "Password required.")
-    @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = "Invalid password format.")
+    @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = ValidationPatterns.INVALID_NEW_PASSWORD_FORMAT_MESSAGE)
     private String password;
 
     protected MerchantRegistRequest() {}
