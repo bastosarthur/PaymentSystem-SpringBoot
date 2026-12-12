@@ -36,19 +36,19 @@ public class MerchantService {
     public void registerMerchant(MerchantRegistRequest request) {
 
         if (merchantRep.existsByCnpj(request.getCnpj())) {
-            throw new ResourceAlreadyRegisteredException("Error: CNPJ already registered.");
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.CNPJ_ALREADY_REGISTERED);
         }
         if (merchantRep.existsByPhone(request.getPhone())) {
-            throw new ResourceAlreadyRegisteredException("Error: Phone already registered.");
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.PHONE_ALREADY_REGISTERED);
         }
         if (merchantRep.existsByAccountNumber(request.getAccNumber())) {
-            throw new ResourceAlreadyRegisteredException("Error: Account Number already registered.");
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.ACCOUNT_ALREADY_REGISTERED);
         }
         if (merchantRep.existsByNameIgnoreCase(request.getName())) {
-            throw new ResourceAlreadyRegisteredException("Error: Company name already registered.");
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.COMPANY_NAME_ALREADY_REGISTERED);
         }
         if (merchantRep.existsByEmailIgnoreCase(request.getEmail())) {
-            throw new ResourceAlreadyRegisteredException("Error: Email already registered.");
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.EMAIL_ALREADY_REGISTERED);
         }
 
         Merchant merchant = new Merchant(request.getCnpj(), request.getName(), request.getEmail(),

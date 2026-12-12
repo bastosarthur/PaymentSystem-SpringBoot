@@ -35,21 +35,21 @@ public class CustomerService {
         Customer newCustomer = new Customer(type, request.getName(), request.getEmail(), request.getPhone());
 
         if (customerRep.existsByEmailIgnoreCase(request.getEmail())) {
-            throw new ResourceAlreadyRegisteredException("Error: Email already registered.");
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.EMAIL_ALREADY_REGISTERED);
         }
 
         if (customerRep.existsByPhone(request.getPhone())) {
-            throw new ResourceAlreadyRegisteredException("Error: Phone already registered.");
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.PHONE_ALREADY_REGISTERED);
         }
 
         if (type.equals("PERSON")) {
             if (customerRep.existsByCpf(request.getCpf())) {
-                throw new ResourceAlreadyRegisteredException("Error: Cpf already registered.");
+                throw new ResourceAlreadyRegisteredException(ErrorMessages.CPF_ALREADY_REGISTERED);
             }
             newCustomer.setCpf(request.getCpf());
         } else if (type.equals("BUSINESS")) {
             if (customerRep.existsByCnpj(request.getCnpj())) {
-                throw new ResourceAlreadyRegisteredException("Error: CNPJ already registered.");
+                throw new ResourceAlreadyRegisteredException(ErrorMessages.CNPJ_ALREADY_REGISTERED);
             }
             newCustomer.setCnpj(request.getCnpj());
         }
@@ -105,13 +105,13 @@ public class CustomerService {
         }
         if (request.getEmail() != null) {
             if (customerRep.existsByEmailIgnoreCase(request.getEmail())) {
-                throw new ResourceAlreadyRegisteredException("New email already registered.");
+                throw new ResourceAlreadyRegisteredException(ErrorMessages.EMAIL_ALREADY_REGISTERED);
             }
             tryCustomer.setEmail(request.getEmail());
         }
         if (request.getPhone() != null) {
             if (customerRep.existsByPhone(request.getPhone())) {
-                throw new ResourceAlreadyRegisteredException("New phone already registered.");
+                throw new ResourceAlreadyRegisteredException(ErrorMessages.PHONE_ALREADY_REGISTERED);
             }
             tryCustomer.setPhone(request.getPhone());
         }
