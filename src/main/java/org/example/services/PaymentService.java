@@ -104,78 +104,37 @@ public class PaymentService {
                 newPayRequest.getExpirationDate());
     }
 
+    @Transactional(readOnly = true)
     public List<PayReqResponse> allPayReqPerPayment(AllPayReqPerPaymentRequest request) {
 
-        if (request == null ||
-                (request.getMerchantId() == null && request.getCustomerId() == null) ||
-                request.getPaymentId() == null ||
-                (request.getPassword() == null || request.getPassword().isBlank())) {
-            throw new BadRequestException("Error: incomplete request.");
+        List<PaymentRequest> payRequestList = payRequestRep.allPaymentRequestsPerPayment(request.getPaymentId());
+        if (payRequestList.isEmpty()) {
+            throw new ResourceNotFoundException(ErrorMessages.PAYMENT_REQUEST_NOT_FOUND);
+        }
+        PaymentRequest singlePayRequest = payRequestList.getFirst();
+        if (request.getMerchantId() == null && request.getCustomerId() == null) {
+            throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
+        }
+        if (request.getMerchantId() != null &&
+                !request.getMerchantId().equals(singlePayRequest.getRecipient().getMerchantId())) {
+            throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
+        }
+        if (request.getCustomerId() != null &&
+                !request.getCustomerId().equals(singlePayRequest.getSender().getCustomerId())) {
+            throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
         }
 
-        if (!request.getPassword().matches(passwordRegex)) {
-            throw new BadRequestException("Wrong credentials. Please try again.");
+        List<PayReqResponse> responseList = new ArrayList<>();
+
+        for (PaymentRequest payRequest : payRequestList) {
+            responseList.add(new PayReqResponse(
+                    payRequest.getPayment().getPaymentId(), payRequest.getPayRequestId(), payRequest.getStatus(),
+                    payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
+                    payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
+                    payRequest.getExpirationDate()));
         }
+        return responseList;
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-
-            if (request.getCustomerId() != null) {
-                CustomerCredentials custCredentials = session.find(
-                        CustomerCredentials.class, request.getCustomerId());
-                if (custCredentials == null ||
-                        !BCrypt.checkpw(request.getPassword(), custCredentials.getPassword())) {
-                    throw new BadRequestException("Wrong credentials. Please try again.");
-                }
-            }
-            if (request.getMerchantId() != null) {
-                MerchantCredentials merchantCredentials = session.find(
-                        MerchantCredentials.class, request.getMerchantId());
-                if (merchantCredentials == null ||
-                        !BCrypt.checkpw(request.getPassword(), merchantCredentials.getPassword())) {
-                    throw new BadRequestException("Wrong credentials. Please try again.");
-                }
-            }
-            Payment payment = paymentDAO.findPayment(session, request.getPaymentId());
-            if (payment == null) {
-                throw new ResourceNotFoundException("Error: payment not found.");
-            }
-
-            List<PaymentRequest> payRequestList =
-                    payRequestDAO.findPaymentRequestsPerPayment(session, request.getPaymentId());
-            PaymentRequest checkRequest = null;
-
-            boolean isAuthorized = false;
-
-            for (PaymentRequest pr : payRequestList) {
-                if (request.getCustomerId() != null) {
-                    if (request.getCustomerId().equals(pr.getSender().getCustomerId())) {
-                        isAuthorized = true;
-                        break;
-                    }
-                }
-
-                if (request.getMerchantId() != null) {
-                    if (request.getMerchantId().equals(pr.getRecipient().getMerchantId())) {
-                        isAuthorized = true;
-                        break;
-                    }
-                }
-            }
-            if (!isAuthorized) {
-                throw new ResourceNotReachableException("Access denied to the requested resource.");
-            }
-
-            List<PayReqResponse> responseList = new ArrayList<>();
-
-            for (PaymentRequest payRequest : payRequestList) {
-                responseList.add(new PayReqResponse(
-                        payRequest.getPayment().getPaymentId(), payRequest.getPayRequestId(), payRequest.getStatus(),
-                        payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
-                        payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
-                        payRequest.getExpirationDate()));
-            }
-            return responseList;
-        }
     }
 
     public List<PayReqResponse> allCustomerPayRequests(AllCustomerPayRequests request) {

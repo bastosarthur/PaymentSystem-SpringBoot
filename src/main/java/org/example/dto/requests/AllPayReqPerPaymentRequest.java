@@ -1,11 +1,19 @@
 package org.example.dto.requests;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+
 public class AllPayReqPerPaymentRequest {
 
+    @NotNull(message = "Payment ID is required.")
+    @Min(value = 500000, message = "Error: Invalid payment ID format.")
     private Long paymentId;
+
+    @Min(value = 1000, message = "Error: invalid merchant ID format.")
     private Long merchantId;
+
+    @Min(value = 10000, message = "Error: Invalid customer ID format.")
     private Long customerId;
-    private String password;
 
     protected AllPayReqPerPaymentRequest() {}
 
@@ -33,12 +41,5 @@ public class AllPayReqPerPaymentRequest {
         this.customerId = newCustomerId;
     }
 
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String newPassword) {
-        this.password = newPassword;
-    }
 
 }
