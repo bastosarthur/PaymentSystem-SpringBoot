@@ -7,4 +7,8 @@ public class InvalidPaymentStateException extends RuntimeException {
     public InvalidPaymentStateException() {
         super(INVALID_PAYMENT_STATE_MSG);
     }
+
+    public InvalidPaymentStateException(String message) {
+        super(message);
+    }
 }

@@ -1,17 +1,37 @@
 package org.example.dto.requests;
 
+import jakarta.validation.constraints.*;
+import org.example.dto.ValidationPatterns;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class CompletedPaymentRequest {
 
-    private String authorizationToken;
+    @NotNull(message = "Error: payment Request ID is required")
+    @Min(value = 1000000, message = "Error: invalid payment request format.")
     private Long payRequestId;
+
+    @NotNull(message = "Error: bank transaction ID is required.")
+    @Min(value = 100000000, message = "Error: invalid bank transaction ID format.")
     private Long bankTransactionId;
+
+    @NotNull(message = "Error: sender account number is required.")
+    @Min(value = 10000000, message = "Error: invalid sender account number format.")
     private Long senderAccNumber;
+
+    @NotNull(message = "Error: recipient account number is required.")
+    @Min(value = 10000000, message = "Error: invalid recipient account number format.")
     private Long recipientAccNumber;
+
+    @NotNull(message = "Error: amount is required.")
+    @Positive(message = "Error: amount must be positive.")
     private BigDecimal amount;
+
+    @NotNull(message = "Error: status is required.")
+    @Pattern(regexp = "^(PAID)$", message = "Error: invalid status.")
     private String status;
+
     private LocalDateTime completedAt = LocalDateTime.now();
 
     protected CompletedPaymentRequest() {}

@@ -159,75 +159,56 @@ public class PaymentService {
         return responseList;
     }
 
+    @Transactional
     public PayReqResponse completePayment(CompletedPaymentRequest request) {
 
-        if (request == null ||
-                request.getPayRequestId() == null || request.getSenderAccNumber() == null ||
-                request.getRecipientAccNumber() == null || request.getAmount() == null ||
-                request.getStatus() == null || request.getStatus().isEmpty() ||
-                request.getBankTransactionId() == null) {
-            throw new BadRequestException("Invalid request.");
+        PaymentRequest payRequest = payRequestRep.findByIdForUpdate(request.getPayRequestId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.PAYMENT_REQUEST_NOT_FOUND));
+        Payment payment = paymentRep.findByIdForUpdate(payRequest.getPayment().getPaymentId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.PAYMENT_NOT_FOUND));
+        if (payRequest.getStatus().equalsIgnoreCase("EXPIRED") ||
+                payRequest.getStatus().equalsIgnoreCase("PAID")) {
+            throw new InvalidPaymentStateException
+                    ("Error: can't complete payment for an EXPIRED or PAID payment request.");
+        }
+        if (!payment.getStatus().equalsIgnoreCase("PENDING") ||
+                payment.getCompletedAt() != null) {
+            throw new InvalidPaymentStateException();
+        }
+        MerchantAccount merchantAcc = merchantAccRep.findByIdForUpdate(payRequest.getRecipient().getMerchantId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.MERCHANT_ACCOUNT_NOT_FOUND));
+        if (request.getAmount().compareTo(payRequest.getAmount()) != 0 ||
+                !String.valueOf(request.getRecipientAccNumber()).
+                        equals(payRequest.getRecipient().getAccountNumber())) {
+            throw new BadRequestException("Error: invalid request.");
+        }
+        if (merchantAcc.getPendingBalance().compareTo(payRequest.getAmount()) < 0) {
+            throw new InternalConflictException();
         }
 
-        if (!request.getStatus().equalsIgnoreCase("APPROVED") ||
-                request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BadRequestException("Invalid request.");
+        List<PaymentRequest> payRequestList =
+                payRequestRep.allPaymentRequestsPerPayment(payment.getPaymentId());
+        for (PaymentRequest pr : payRequestList) {
+            pr.setStatus("EXPIRED");
         }
+        payRequest.setStatus("PAID");
+        payment.setStatus("APPROVED");
+        payment.setCompletedAt(request.getCompletedAt());
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            PaymentRequest payRequest = session.find(PaymentRequest.class, request.getPayRequestId());
-            if (payRequest == null || payRequest.getStatus().equalsIgnoreCase("EXPIRED") ||
-                    payRequest.getStatus().equalsIgnoreCase("PAID")) {
-                throw new BadRequestException("Invalid request.");
-            }
-            Payment payment = payRequest.getPayment();
-            if (payment == null ||
-                    request.getAmount().compareTo(payRequest.getAmount()) != 0 ||
-                    !request.getRecipientAccNumber().equals
-                            (Long.valueOf(payRequest.getRecipient().getAccountNumber()))) {
-                throw new BadRequestException("Invalid request.");
-            }
-            Transaction transaction = session.beginTransaction();
+        merchantAcc.setPendingBalance(merchantAcc.getPendingBalance().subtract(payRequest.getAmount()));
+        merchantAcc.setAvailableBalance(merchantAcc.getAvailableBalance().add(payRequest.getAmount()));
+        FinancialLedger ledger = new FinancialLedger(
+                request.getBankTransactionId(), payRequest.getRecipient(),
+                "CREDIT", payRequest.getAmount(), payment);
+        ledgerRep.save(ledger);
 
-            try {
-                List<PaymentRequest> payRequestList =
-                        payRequestDAO.findPaymentRequestsPerPayment(session, payment.getPaymentId());
-
-                for (PaymentRequest pr : payRequestList) {
-                    pr.setStatus("EXPIRED");
-                }
-                session.flush();
-                payRequest.setStatus("PAID");
-                payment.setStatus("APPROVED");
-                if (payment.getCompletedAt() != null) {
-                    throw new BadRequestException("Invalid request.");
-                }
-                payment.setCompletedAt(request.getCompletedAt());
-                session.flush();
-                MerchantAccount merchantAcc = session.find(
-                        MerchantAccount.class, payRequest.getRecipient().getMerchantId());
-                merchantAcc.setPendingBalance(merchantAcc.getPendingBalance().subtract(payRequest.getAmount()));
-                merchantAcc.setAvailableBalance(merchantAcc.getAvailableBalance().add(payRequest.getAmount()));
-                FinancialLedger ledger = new FinancialLedger(
-                        request.getBankTransactionId(), payRequest.getRecipient(),
-                        "CREDIT", payRequest.getAmount(), payment);
-                ledgerDAO.persistFinanceTransaction(session, ledger);
-                transaction.commit();
-
-                PayReqResponse paymentResponse = new PayReqResponse(
-                        payment.getPaymentId(), payRequest.getPayRequestId(), payment.getStatus(),
-                        payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
-                        payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
-                        null);
-                paymentResponse.setCompletedAt(payment.getCompletedAt());
-                return paymentResponse;
-            } catch (RuntimeException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                throw exception;
-            }
-        }
+        PayReqResponse paymentResponse = new PayReqResponse(
+                payment.getPaymentId(), payRequest.getPayRequestId(), payment.getStatus(),
+                payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
+                payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
+                null);
+        paymentResponse.setCompletedAt(payment.getCompletedAt());
+        return paymentResponse;
     }
 
     public WithdrawResponse balanceWithdraw(WithdrawRequest request) {

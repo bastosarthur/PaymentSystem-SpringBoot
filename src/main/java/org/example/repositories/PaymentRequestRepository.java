@@ -1,6 +1,8 @@
 package org.example.repositories;
 
+import jakarta.persistence.LockModeType;
 import org.example.entities.PaymentRequest;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -92,5 +94,9 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
             LIMIT 1
             """)
     Optional<PaymentRequest> findSinglePaymentRequest(@Param("paymentId") Long paymentId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM PaymentRequest r WHERE r.payRequestId = :payRequestId")
+    Optional<PaymentRequest> findByIdForUpdate(@Param("payRequestId") Long payRequestId);
 
 }
