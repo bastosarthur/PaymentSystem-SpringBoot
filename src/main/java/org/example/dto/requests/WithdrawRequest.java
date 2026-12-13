@@ -1,23 +1,27 @@
 package org.example.dto.requests;
 
+import jakarta.validation.constraints.*;
+import org.example.dto.ValidationPatterns;
+import org.example.exceptions.InvalidCredentialsException;
+
 import java.math.BigDecimal;
 
 public class WithdrawRequest {
 
-    private String authenticationToken;
+    @NotNull(message = ValidationPatterns.INVALID_CREDENTIALS_MESSAGE)
+    @Min(value = 1000, message = ValidationPatterns.INVALID_CREDENTIALS_MESSAGE)
     private Long merchantId;
+
+    @NotNull(message = "Error: amount is required.")
+    @Positive
+    @Digits(integer = 13, fraction = 2)
+    @DecimalMin("0.01")
     private BigDecimal amount;
+
+    @NotBlank(message = ValidationPatterns.INVALID_CREDENTIALS_MESSAGE)
     private String password;
 
     protected WithdrawRequest() {
-    }
-
-    public String getAuthenticationToken() {
-        return authenticationToken;
-    }
-
-    public void setAuthenticationToken(String newAuthenticationToken) {
-        this.authenticationToken = newAuthenticationToken;
     }
 
     public Long getMerchantId() {

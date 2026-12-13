@@ -28,7 +28,7 @@ public class PaymentController {
         System.out.println("PaymentController has been initialized successfully");
     }
 
-    @PostMapping("/newpayment")
+    @PostMapping
     public ResponseEntity<PaymentResponse> newPaymentRequest(@Valid @RequestBody NewPayment request) {
 
         PaymentResponse response = paymentService.createPayment(request);
@@ -38,7 +38,7 @@ public class PaymentController {
 
     @PostMapping("/newpayment/newpayrequest")
     public ResponseEntity<PayReqResponse> newPayRequestForExistingPayment(
-            @RequestBody NewPayReqForExistingPayment request) {
+            @Valid @RequestBody NewPayReqForExistingPayment request) {
 
         PayReqResponse response = paymentService.newPayRequestForPayment(request);
 
@@ -47,7 +47,7 @@ public class PaymentController {
 
     @PostMapping("/find/allpayrequestperpayment")
     public ResponseEntity<List<PayReqResponse>> allPayRequestPerPayment(
-            @RequestBody AllPayReqPerPaymentRequest request) {
+            @Valid @RequestBody AllPayReqPerPaymentRequest request) {
 
         List<PayReqResponse> responseList = paymentService.allPayReqPerPayment(request);
 
@@ -56,23 +56,23 @@ public class PaymentController {
 
     @PostMapping("/find/customer/allpayrequests")
     public ResponseEntity<List<PayReqResponse>> allCustomerPayRequests(
-            @RequestBody AllCustomerPayRequests request) {
+            @Valid @RequestBody AllCustomerPayRequests request) {
 
         List<PayReqResponse> responseList = paymentService.allCustomerPayRequests(request);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @PutMapping("/completed")
-    public ResponseEntity<PayReqResponse> completedPayment(@RequestBody CompletedPaymentRequest request) {
+    @PostMapping("/completed")
+    public ResponseEntity<PayReqResponse> completedPayment(@Valid @RequestBody CompletedPaymentRequest request) {
 
         PayReqResponse response = paymentService.completePayment(request);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @PutMapping("/withdraw")
-    public ResponseEntity<WithdrawResponse> balanceWithdraw(@RequestBody WithdrawRequest request) {
+    @PostMapping("/withdraw")
+    public ResponseEntity<WithdrawResponse> balanceWithdraw(@Valid @RequestBody WithdrawRequest request) {
 
         WithdrawResponse response = paymentService.balanceWithdraw(request);
 

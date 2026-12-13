@@ -29,7 +29,7 @@ public class CompletedPaymentRequest {
     private BigDecimal amount;
 
     @NotNull(message = "Error: status is required.")
-    @Pattern(regexp = "^(PAID)$", message = "Error: invalid status.")
+    @Pattern(regexp = "^(APPROVED)$", message = "Error: invalid status.")
     private String status;
 
     private LocalDateTime completedAt = LocalDateTime.now();

@@ -21,6 +21,7 @@ public class ValidationPatterns {
     public static final String INVALID_PHONE_FORMAT_MESSAGE = "Error: Invalid phone format.";
     public static final String INVALID_ACCOUNT_FORMAT_MESSAGE = "Error: Invalid account number format.";
     public static final String INVALID_NEW_PASSWORD_FORMAT_MESSAGE = "Error: Invalid new password format.";
+    public static final String INVALID_CREDENTIALS_MESSAGE = "Invalid credentials. Please try again.";
 
     private ValidationPatterns() {}
 }

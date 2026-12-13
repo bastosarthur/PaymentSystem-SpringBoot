@@ -1,6 +1,5 @@
 package org.example.services;
 
-import jakarta.persistence.LockModeType;
 import org.example.dto.requests.*;
 import org.example.dto.responses.*;
 import org.example.repositories.*;
@@ -14,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.math.BigDecimal;
 
 @Service
 public class PaymentService {
@@ -22,6 +20,7 @@ public class PaymentService {
     private final PaymentRepository paymentRep;
     private final MerchantRepository merchantRep;
     private final MerchantAccountRepository merchantAccRep;
+    private final MerchantCredentialsRepository merchantCredRep;
     private final CustomerRepository customerRep;
     private final PaymentRequestRepository payRequestRep;
     private final FinancialLedgerRepository ledgerRep;
@@ -31,7 +30,7 @@ public class PaymentService {
     public PaymentService(PaymentRepository paymentRep, MerchantRepository merchantRep,
                           WithdrawnRepository withdrawnRep, CustomerRepository customerRep,
                           PaymentRequestRepository payRequestRep, FinancialLedgerRepository ledgerRep,
-                          MerchantAccountRepository merchantAccRep) {
+                          MerchantAccountRepository merchantAccRep, MerchantCredentialsRepository merchantCredRep) {
         this.paymentRep = paymentRep;
         this.merchantRep = merchantRep;
         this.withdrawnRep = withdrawnRep;
@@ -39,6 +38,7 @@ public class PaymentService {
         this.payRequestRep = payRequestRep;
         this.ledgerRep = ledgerRep;
         this.merchantAccRep = merchantAccRep;
+        this.merchantCredRep = merchantCredRep;
     }
 
     @PostConstruct
@@ -211,59 +211,40 @@ public class PaymentService {
         return paymentResponse;
     }
 
+    @Transactional(noRollbackFor = InsufficientBalanceException.class)
     public WithdrawResponse balanceWithdraw(WithdrawRequest request) {
-        if ((request == null) ||
-                (request.getMerchantId() == null) || (request.getPassword() == null) || (request.getAmount() == null) ||
-                (request.getPassword().isBlank()) || (request.getAmount().compareTo(BigDecimal.ZERO) <= 0) ||
-                (!request.getPassword().matches(passwordRegex))) {
-            throw new BadRequestException("Invalid request.");
-        }
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            MerchantCredentials credentials = session.find(MerchantCredentials.class, request.getMerchantId());
-            if (credentials == null) {
-                throw new ResourceNotFoundException("Invalid request.");
-            }
-            if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
-                throw new ResourceNotReachableException("Wrong credentials. Please try again.");
-            }
-            MerchantAccount merchantAcc = session.find(MerchantAccount.class, credentials.getMerchantId());
-            Transaction transaction = session.beginTransaction();
-            try {
-                Withdrawn withdraw = new Withdrawn(
-                        "PROCESSING", merchantAcc.getMerchant(),
-                        merchantAcc.getMerchant().getAccountNumber(), request.getAmount());
-                session.persist(withdraw);
-                transaction.commit();
-                transaction = session.beginTransaction();
-                if (merchantAcc.getAvailableBalance().compareTo(request.getAmount()) < 0) {
-                    withdraw.setStatus("FAILED");
-                    transaction.commit();
-                    throw new InsufficientBalanceException("Insufficient balance.");
-                }
-                merchantAcc.setAvailableBalance(merchantAcc.getAvailableBalance().subtract(request.getAmount()));
-                withdraw.setStatus("APPROVED");
-                withdraw.setCompletedAt(LocalDateTime.now());
-                Long bankTransactionId = 100000003L; // SIMULATING FROM BANKING_SYSTEM...
-                FinancialLedger ledger = new FinancialLedger(
-                        bankTransactionId, merchantAcc.getMerchant(),
-                        "DEBIT", request.getAmount(), withdraw);
-                session.persist(ledger);
-                WithdrawResponse response = new WithdrawResponse(
-                        withdraw.getWithdrawnId(), bankTransactionId, request.getAmount(),
-                        merchantAcc.getMerchant().getMerchantId(),
-                        Long.valueOf(merchantAcc.getMerchant().getAccountNumber()),
-                        "PAID", withdraw.getCreatedAt(),
-                        withdraw.getCompletedAt());
-                transaction.commit();
-                return response;
-            } catch (RuntimeException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                throw exception;
-            }
+        MerchantCredentials credentials = merchantCredRep.findById(request.getMerchantId())
+                .orElseThrow(InvalidCredentialsException::new);
+        if (!BCrypt.checkpw(request.getPassword(), credentials.getPassword())) {
+            throw new InvalidCredentialsException();
         }
+        MerchantAccount merchantAcc = merchantAccRep.findByIdForUpdate(credentials.getMerchantId()).
+                orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.MERCHANT_ACCOUNT_NOT_FOUND));
+
+        Withdrawn withdraw = new Withdrawn(
+                "PROCESSING", merchantAcc.getMerchant(),
+                merchantAcc.getMerchant().getAccountNumber(), request.getAmount());
+        withdrawnRep.save(withdraw);
+
+        if (merchantAcc.getAvailableBalance().compareTo(request.getAmount()) < 0) {
+            withdraw.setStatus("FAILED");
+            throw new InsufficientBalanceException();
+        }
+        merchantAcc.setAvailableBalance(merchantAcc.getAvailableBalance().subtract(withdraw.getAmount()));
+        withdraw.setStatus("APPROVED");
+        withdraw.setCompletedAt(LocalDateTime.now());
+        Long bankTransactionId = 100000007L; // SIMULATING FROM BANKING_SYSTEM...
+        FinancialLedger ledger = new FinancialLedger(
+                bankTransactionId, merchantAcc.getMerchant(),
+                "DEBIT", request.getAmount(), withdraw);
+        ledgerRep.save(ledger);
+         return new WithdrawResponse(
+                withdraw.getWithdrawnId(), bankTransactionId, request.getAmount(),
+                merchantAcc.getMerchant().getMerchantId(),
+                Long.valueOf(merchantAcc.getMerchant().getAccountNumber()),
+                withdraw.getStatus(), withdraw.getCreatedAt(),
+                withdraw.getCompletedAt());
     }
 
 }
