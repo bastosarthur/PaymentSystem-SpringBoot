@@ -61,17 +61,35 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
     List<PayReqResponse> allCustomerPayRequests(@Param("customerId") Long customerId);
 
     @Query("""
-            SELECT r
+            SELECT new org.example.dto.responses.PayReqResponse(
+                        r.payment.paymentId,
+                        r.payRequestId,
+                        r.status,
+                        r.recipient.merchantId,
+                        r.sender.customerId,
+                        r.amount,
+                        r.paymentMethod,
+                        r.createdAt,
+                        r.expirationDate)
             FROM PaymentRequest r
             WHERE r.sender.customerId = :customerId
             AND r.status = :status
             ORDER BY r.payRequestId DESC
             """)
-    List<PaymentRequest> customerPayRequestByStatus
+    List<PayReqResponse> customerPayRequestsByStatus
             (@Param("customerId") Long customerId, @Param("status") String status);
 
     @Query("""
-            SELECT r
+            SELECT new org.example.dto.responses.PayReqResponse(
+                        r.payment.paymentId,
+                        r.payRequestId,
+                        r.status,
+                        r.recipient.merchantId,
+                        r.sender.customerId,
+                        r.amount,
+                        r.paymentMethod,
+                        r.createdAt,
+                        r.expirationDate)
             FROM PaymentRequest r
             WHERE r.sender.customerId = :customerId
             AND DATE(r.createdAt) = :date

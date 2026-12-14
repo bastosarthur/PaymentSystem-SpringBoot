@@ -85,6 +85,15 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
+    public List<PayReqResponse> customerPayRequestsByStatus(Long customerId, String status) {
+
+        if (!customerRep.existsById(customerId)) {
+            throw new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND);
+        }
+        return payRequestRep.customerPayRequestsByStatus(customerId, status.toUpperCase());
+    }
+
+    @Transactional(readOnly = true)
     public List<PaymentResponse> allMerchantReceivedPayments(Long merchantId) {
 
         if (!merchantRep.existsById(merchantId)) {
