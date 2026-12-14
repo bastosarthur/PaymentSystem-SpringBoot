@@ -40,7 +40,7 @@ public class CustomerCredentials {
     }
 
     public void setPassword(String newPassword) {
-        this.password = password;
+        this.password = newPassword;
     }
 
     public LocalDateTime getUpdatedAt() {

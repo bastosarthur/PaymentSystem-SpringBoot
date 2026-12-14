@@ -30,7 +30,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             WHERE p.sender.customerId = :customerId
             ORDER BY p.paymentId DESC
             """)
-    List<PaymentResponse> allCustomerPayments(@Param("senderId") Long customerId);
+    List<PaymentResponse> allCustomerPayments(@Param("customerId") Long customerId);
 
     @Query("""
             SELECT new org.example.dto.responses.PaymentResponse(
