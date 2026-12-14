@@ -81,13 +81,19 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<PaymentResponse> allMerchantReceivedPayments(@Param("merchantId") Long merchantId);
 
     @Query("""
-            SELECT DISTINCT p
+            SELECT new org.example.dto.responses.PaymentResponse(
+                        p.paymentId,
+                        p.sender.customerId,
+                        p.recipient.merchantId,
+                        p.amount,
+                        p.status,
+                        p.createdAt,
+                        p.completedAt)
             FROM Payment p
-            JOIN p.paymentRequests r
-            WHERE r.recipient.merchantId = :merchantId
+            WHERE p.recipient.merchantId = :merchantId
             AND DATE(p.createdAt) = :date
             """)
-    List<Payment> merchantPaymentsByDate(@Param("merchantId") Long merchantId, @Param("date") LocalDate date);
+    List<PaymentResponse> merchantPaymentsByDate(@Param("merchantId") Long merchantId, @Param("date") LocalDate date);
 
     @Query("""
             SELECT DISTINCT p

@@ -30,12 +30,7 @@ public class PaymentResponse {
 
     protected PaymentResponse() {}
 
-    public PaymentResponse(Long paymentId, BigDecimal amount, PayReqResponse payRequest) {
-        this.paymentId = paymentId;
-        this.amount = amount;
-        this.payRequest = payRequest;
-    }
-
+    // For all payment requests for a single payment queries
     public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, String status,
                            LocalDateTime createdAt, LocalDateTime completedAt, PayReqResponse payRequest) {
         this.paymentId = paymentId;
@@ -48,6 +43,7 @@ public class PaymentResponse {
         this.payRequest = payRequest;
     }
 
+    // For all payment queries (by date, by status...)
     public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, String status,
                            LocalDateTime createdAt, LocalDateTime completedAt) {
         this.paymentId = paymentId;
@@ -59,6 +55,7 @@ public class PaymentResponse {
         this.completedAt = completedAt;
     }
 
+    // For new payment responses.
     public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, String status,
                            LocalDateTime createdAt, PayReqResponse payRequest) {
         this.paymentId = paymentId;

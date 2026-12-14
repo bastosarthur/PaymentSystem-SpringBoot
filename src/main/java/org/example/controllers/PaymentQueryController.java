@@ -32,7 +32,7 @@ public class PaymentQueryController {
         System.out.println("PaymentQueryController has been initialized successfully.");
     }
 
-    @GetMapping("/{customerId}/allpayments")
+    @GetMapping("/{customerId}/payments/all")
     public ResponseEntity<List<PaymentResponse>> allCustomerPayments(
             @PathVariable @Positive @Min(value = 10000) Long customerId) {
 
@@ -41,7 +41,7 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("{customerId}/allpayrequests")
+    @GetMapping("{customerId}/payrequests/all")
     public ResponseEntity<List<PayReqResponse>> allCustomerPayRequests(
             @PathVariable @Positive @Min(value = 10000) Long customerId) {
 
@@ -70,11 +70,21 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/{merchantId}/receivedpayments")
+    @GetMapping("/{merchantId}/payments/received")
     public ResponseEntity<List<PaymentResponse>> allMerchantReceivedPayments(
             @PathVariable @Positive @Min(value = 1000) Long merchantId) {
 
         List<PaymentResponse> responseList = queryService.allMerchantReceivedPayments(merchantId);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
+    @GetMapping("/{merchantId}/payments/received/date")
+    public ResponseEntity<List<PaymentResponse>> merchantPaymentsByDate(
+            @PathVariable @Min(value = 1000) Long merchantId,
+            @RequestParam @PastOrPresent LocalDate date) {
+
+        List<PaymentResponse> responseList = queryService.merchantPaymentsByDate(merchantId, date);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
