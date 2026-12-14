@@ -1,0 +1,61 @@
+package org.example.controllers;
+
+import org.example.dto.ValidationPatterns;
+import org.example.dto.responses.*;
+import org.example.dto.requests.*;
+import org.example.services.PaymentQueryService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+import jakarta.annotation.PostConstruct;
+import jakarta.validation.constraints.*;
+import jakarta.validation.Valid;
+import jakarta.annotation.PostConstruct;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/query")
+@Validated
+public class PaymentQueryController {
+
+    private final PaymentQueryService queryService;
+
+    public PaymentQueryController(PaymentQueryService queryService) {
+        this.queryService = queryService;
+    }
+
+    @PostConstruct
+    public void initialize() {
+        System.out.println("PaymentQueryController has been initialized successfully.");
+    }
+
+    @GetMapping("/{customerId}/allpayments")
+    public ResponseEntity<List<PaymentResponse>> allCustomerPayments(
+            @PathVariable @Positive @Min(value = 10000) Long customerId) {
+
+        List<PaymentResponse> responseList = queryService.allCustomerPayments(customerId);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
+    @GetMapping("{customerId}/allpayrequests")
+    public ResponseEntity<List<PayReqResponse>> allCustomerPayRequests(
+            @PathVariable @Positive @Min(value = 10000) Long customerId) {
+
+        List<PayReqResponse> responseList = queryService.allCustomerPayRequests(customerId);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
+    @GetMapping("/{customerId}/payments/status")
+    public ResponseEntity<List<PaymentResponse>> customerPaymentsByStatus(
+            @PathVariable @Positive @Min(value = 10000) Long customerId,
+            @RequestParam @Pattern(regexp = ValidationPatterns.PAYMENT_STATUS_REGEX) String status) {
+
+        List<PaymentResponse> responseList = queryService.customerPaymentsByStatus(customerId, status);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+}

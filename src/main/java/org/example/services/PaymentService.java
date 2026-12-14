@@ -11,7 +11,6 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -25,7 +24,6 @@ public class PaymentService {
     private final PaymentRequestRepository payRequestRep;
     private final FinancialLedgerRepository ledgerRep;
     private final WithdrawnRepository withdrawnRep;
-    private static final String passwordRegex = "^(?=.*[A-Z])\\S{8,72}$";
 
     public PaymentService(PaymentRepository paymentRep, MerchantRepository merchantRep,
                           WithdrawnRepository withdrawnRep, CustomerRepository customerRep,
@@ -102,61 +100,6 @@ public class PaymentService {
                 newPayRequest.getRecipient().getMerchantId(), newPayRequest.getSender().getCustomerId(),
                 newPayRequest.getAmount(), newPayRequest.getPaymentMethod(), newPayRequest.getCreatedAt(),
                 newPayRequest.getExpirationDate());
-    }
-
-    @Transactional(readOnly = true)
-    public List<PayReqResponse> allPayReqPerPayment(AllPayReqPerPaymentRequest request) {
-
-        List<PaymentRequest> payRequestList = payRequestRep.allPaymentRequestsPerPayment(request.getPaymentId());
-        if (payRequestList.isEmpty()) {
-            throw new ResourceNotFoundException(ErrorMessages.PAYMENT_REQUEST_NOT_FOUND);
-        }
-        PaymentRequest singlePayRequest = payRequestList.getFirst();
-        if (request.getMerchantId() == null && request.getCustomerId() == null) {
-            throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
-        }
-        if (request.getMerchantId() != null &&
-                !request.getMerchantId().equals(singlePayRequest.getRecipient().getMerchantId())) {
-            throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
-        }
-        if (request.getCustomerId() != null &&
-                !request.getCustomerId().equals(singlePayRequest.getSender().getCustomerId())) {
-            throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
-        }
-
-        List<PayReqResponse> responseList = new ArrayList<>();
-
-        for (PaymentRequest payRequest : payRequestList) {
-            responseList.add(new PayReqResponse(
-                    payRequest.getPayment().getPaymentId(), payRequest.getPayRequestId(), payRequest.getStatus(),
-                    payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
-                    payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
-                    payRequest.getExpirationDate()));
-        }
-        return responseList;
-
-    }
-
-    @Transactional(readOnly = true)
-    public List<PayReqResponse> allCustomerPayRequests(AllCustomerPayRequests request) {
-
-        List<PaymentRequest> payReqList =
-                payRequestRep.allCustomerPayRequests(request.getCustomerId());
-        if (payReqList.isEmpty()) {
-            throw new ResourceNotFoundException(ErrorMessages.PAYMENT_REQUEST_NOT_FOUND);
-        }
-        PaymentRequest singlePayment = payReqList.getFirst();
-        if (!request.getCustomerId().equals(singlePayment.getSender().getCustomerId())) {
-            throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
-        }
-        List<PayReqResponse> responseList = new ArrayList<>();
-        for (PaymentRequest pr : payReqList) {
-            responseList.add(new PayReqResponse(
-                    pr.getPayment().getPaymentId(), pr.getPayRequestId(), pr.getStatus(),
-                    pr.getRecipient().getMerchantId(), pr.getSender().getCustomerId(), pr.getAmount(),
-                    pr.getPaymentMethod(), pr.getCreatedAt(), pr.getExpirationDate()));
-        }
-        return responseList;
     }
 
     @Transactional

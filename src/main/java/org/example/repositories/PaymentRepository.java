@@ -1,6 +1,7 @@
 package org.example.repositories;
 
 import jakarta.persistence.LockModeType;
+import org.example.dto.responses.PaymentResponse;
 import org.example.entities.Payment;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -17,21 +18,33 @@ import java.util.Optional;
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     @Query("""
-            SELECT DISTINCT p
+            SELECT DISTINCT new org.example.dto.responses.PaymentResponse(
+                        p.paymentId,
+                        r.amount,
+                        p.status,
+                        p.createdAt,
+                        p.completedAt)
             FROM Payment p
             JOIN p.paymentRequests r
             WHERE r.sender.customerId = :senderId
+            ORDER BY p.paymentId DESC
             """)
-    List<Payment> allCustomerPayments(@Param("senderId") Long senderId);
+    List<PaymentResponse> allCustomerPayments(@Param("senderId") Long senderId);
 
     @Query("""
-            SELECT DISTINCT p
+            SELECT new org.example.dto.responses.PaymentResponse(
+                        p.paymentId,
+                        r.amount,
+                        p.status,
+                        p.createdAt,
+                        p.completedAt)
             FROM Payment p
             JOIN p.paymentRequests r
             WHERE r.sender.customerId = :customerId
             AND p.status = :status
+            ORDER BY p.paymentId DESC
             """)
-    List<Payment> customerPaymentsByStatus(@Param("customerId") Long customerId, @Param("status") String status);
+    List<PaymentResponse> customerPaymentsByStatus(@Param("customerId") Long customerId, @Param("status") String status);
 
     @Query("""
             SELECT DISTINCT p

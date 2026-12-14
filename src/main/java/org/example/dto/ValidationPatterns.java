@@ -11,6 +11,7 @@ public class ValidationPatterns {
     public static final String CPF_REGEX = "^\\d{11}$";
     public static final String PHONE_REGEX = "^[1-9]{2}9[0-9]{8}$";
     public static final String ACC_NUMBER_REGEX = "^[1-9]\\d{7}$";
+    public static final String PAYMENT_STATUS_REGEX = "^(?i)(PENDING|APPROVED|FAILED)$";
 
 
     public static final String INVALID_NAME_FORMAT_MESSAGE = "Error: Invalid name format.";

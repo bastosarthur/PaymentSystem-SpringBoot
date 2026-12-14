@@ -1,5 +1,7 @@
 package org.example.exceptions;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -66,5 +68,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleInternalConflict(InternalConflictException exception) {
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<String> handleConstraintViolation(ConstraintViolationException exception) {
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid parameter");
     }
 }

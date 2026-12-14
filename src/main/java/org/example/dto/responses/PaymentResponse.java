@@ -6,7 +6,9 @@ import java.time.LocalDateTime;
 public class PaymentResponse {
 
     private Long paymentId;
-    BigDecimal amount;
+    private BigDecimal amount;
+    private String status;
+    private LocalDateTime createdAt;
     private LocalDateTime completedAt;
     private PayReqResponse payRequest;
 
@@ -18,11 +20,23 @@ public class PaymentResponse {
         this.payRequest = payRequest;
     }
 
-    public PaymentResponse(Long paymentId, BigDecimal amount, LocalDateTime completedAt, PayReqResponse payRequest) {
+    public PaymentResponse(Long paymentId, BigDecimal amount, String status, LocalDateTime createdAt,
+                           LocalDateTime completedAt, PayReqResponse payRequest) {
         this.paymentId = paymentId;
         this.amount = amount;
+        this.status = status;
+        this.createdAt = createdAt;
         this.completedAt = completedAt;
         this.payRequest = payRequest;
+    }
+
+    public PaymentResponse(Long paymentId, BigDecimal amount, String status, LocalDateTime createdAt,
+                           LocalDateTime completedAt) {
+        this.paymentId = paymentId;
+        this.amount = amount;
+        this.status = status;
+        this.createdAt = createdAt;
+        this.completedAt = completedAt;
     }
 
     public Long getPaymentId() {
@@ -47,6 +61,22 @@ public class PaymentResponse {
 
     public void setAmount(BigDecimal newAmount) {
         this.amount = newAmount;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String newStatus) {
+        this.status = newStatus;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime newCreatedAt) {
+        this.createdAt = newCreatedAt;
     }
 
     public LocalDateTime getCompletedAt() {

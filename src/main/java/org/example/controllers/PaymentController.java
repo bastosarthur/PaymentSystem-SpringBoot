@@ -45,7 +45,8 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PostMapping("/find/allpayrequestperpayment")
+    /*
+    @GetMapping("/find/allpayrequestperpayment")
     public ResponseEntity<List<PayReqResponse>> allPayRequestPerPayment(
             @Valid @RequestBody AllPayReqPerPaymentRequest request) {
 
@@ -53,15 +54,8 @@ public class PaymentController {
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
+     */
 
-    @PostMapping("/find/customer/allpayrequests")
-    public ResponseEntity<List<PayReqResponse>> allCustomerPayRequests(
-            @Valid @RequestBody AllCustomerPayRequests request) {
-
-        List<PayReqResponse> responseList = paymentService.allCustomerPayRequests(request);
-
-        return ResponseEntity.status(HttpStatus.OK).body(responseList);
-    }
 
     @PostMapping("/completed")
     public ResponseEntity<PayReqResponse> completedPayment(@Valid @RequestBody CompletedPaymentRequest request) {
@@ -78,5 +72,7 @@ public class PaymentController {
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
+    // From this point on I'm implementing controllers following proper HTTP semantics.
 
 }
