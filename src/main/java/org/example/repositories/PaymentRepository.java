@@ -92,6 +92,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             FROM Payment p
             WHERE p.recipient.merchantId = :merchantId
             AND DATE(p.createdAt) = :date
+            ORDER BY p.paymentId DESC
             """)
     List<PaymentResponse> merchantPaymentsByDate(@Param("merchantId") Long merchantId, @Param("date") LocalDate date);
 
