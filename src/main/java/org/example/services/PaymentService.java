@@ -52,24 +52,27 @@ public class PaymentService {
         Customer tryCustomer = customerRep.findById(request.getPayerId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND));
 
-        PaymentRequest payRequest = new PaymentRequest(
-                tryMerchant, tryCustomer, request.getAmount(), request.getPaymentMethod());
-        Payment payment = new Payment(payRequest);
+
+        Payment payment = new Payment(tryCustomer, tryMerchant, request.getAmount());
         paymentRep.save(payment);
+        PaymentRequest payRequest = new PaymentRequest(
+                payment, tryMerchant, tryCustomer, request.getAmount(), request.getPaymentMethod());
+        payment.addPaymentRequest(payRequest);
         payRequestRep.save(payRequest);
 
         MerchantAccount merchantAcc = merchantAccRep.findByIdForUpdate(request.getRecipientId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.MERCHANT_ACCOUNT_NOT_FOUND));
 
-        merchantAcc.setPendingBalance(merchantAcc.getPendingBalance().add(payRequest.getAmount()));
+        merchantAcc.setPendingBalance(merchantAcc.getPendingBalance().add(payment.getAmount()));
 
         PayReqResponse payReq = new PayReqResponse(
                 payment.getPaymentId(), payRequest.getPayRequestId(), payRequest.getStatus(),
-                payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
-                payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
+                tryMerchant.getMerchantId(), tryCustomer.getCustomerId(),
+                payment.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
                 payRequest.getExpirationDate());
         return new PaymentResponse(
-                payment.getPaymentId(), payRequest.getAmount(), payReq);
+                payment.getPaymentId(), tryCustomer.getCustomerId(), tryMerchant.getMerchantId(),
+                payment.getAmount(), payment.getStatus(), payment.getCreatedAt(), payReq);
 
     }
 
@@ -89,7 +92,7 @@ public class PaymentService {
             throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
         }
         PaymentRequest newPayRequest = new PaymentRequest(
-                oldPayRequest.getRecipient(), oldPayRequest.getSender(), oldPayRequest.getAmount(),
+                payment, oldPayRequest.getRecipient(), oldPayRequest.getSender(), oldPayRequest.getAmount(),
                 request.getPaymentMethod());
         newPayRequest.setPayment(payment);
 

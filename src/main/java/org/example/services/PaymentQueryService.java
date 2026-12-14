@@ -109,6 +109,15 @@ public class PaymentQueryService {
         return paymentRep.customerPaymentsByDate(customerId, date);
     }
 
+    @Transactional(readOnly = true)
+    public List<PaymentResponse> allMerchantReceivedPayments(Long merchantId) {
+
+        if (!merchantRep.existsById(merchantId)) {
+            throw new ResourceNotFoundException(ErrorMessages.MERCHANT_NOT_FOUND);
+        }
+        return paymentRep.allMerchantReceivedPayments(merchantId);
+    }
+
 
 
 

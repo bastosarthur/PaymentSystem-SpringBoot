@@ -18,55 +18,67 @@ import java.util.Optional;
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     @Query("""
-            SELECT DISTINCT new org.example.dto.responses.PaymentResponse(
+            SELECT new org.example.dto.responses.PaymentResponse(
                         p.paymentId,
-                        r.amount,
+                        p.sender.customerId,
+                        p.recipient.merchantId,
+                        p.amount,
                         p.status,
                         p.createdAt,
                         p.completedAt)
             FROM Payment p
-            JOIN p.paymentRequests r
-            WHERE r.sender.customerId = :senderId
+            WHERE p.sender.customerId = :customerId
             ORDER BY p.paymentId DESC
             """)
-    List<PaymentResponse> allCustomerPayments(@Param("senderId") Long senderId);
+    List<PaymentResponse> allCustomerPayments(@Param("senderId") Long customerId);
 
     @Query("""
-            SELECT DISTINCT new org.example.dto.responses.PaymentResponse(
+            SELECT new org.example.dto.responses.PaymentResponse(
                         p.paymentId,
-                        r.amount,
+                        p.sender.customerId,
+                        p.recipient.merchantId,
+                        p.amount,
                         p.status,
                         p.createdAt,
                         p.completedAt)
             FROM Payment p
-            JOIN p.paymentRequests r
-            WHERE r.sender.customerId = :customerId
+            WHERE p.sender.customerId = :customerId
             AND p.status = :status
             ORDER BY p.paymentId DESC
             """)
     List<PaymentResponse> customerPaymentsByStatus(@Param("customerId") Long customerId, @Param("status") String status);
 
     @Query("""
-            SELECT DISTINCT new org.example.dto.responses.PaymentResponse(
+            SELECT new org.example.dto.responses.PaymentResponse(
                         p.paymentId,
-                        r.amount,
+                        p.sender.customerId,
+                        p.recipient.merchantId,
+                        p.amount,
                         p.status,
                         p.createdAt,
                         p.completedAt)
             FROM Payment p
-            JOIN p.paymentRequests r
-            WHERE r.sender.customerId = :customerId
+            WHERE p.sender.customerId = :customerId
             AND DATE(p.createdAt) = :date
+            ORDER BY p.paymentId DESC
             """)
     List<PaymentResponse> customerPaymentsByDate(@Param("customerId") Long customerId, @Param("date") LocalDate date);
 
     @Query("""
-            SELECT DISTINCT p
+            SELECT new org.example.dto.responses.PaymentResponse(
+                        p.paymentId,
+                        p.sender.customerId,
+                        p.recipient.merchantId,
+                        p.amount,
+                        p.status,
+                        p.createdAt,
+                        p.completedAt)
             FROM Payment p
-            JOIN p.paymentRequests r
-            WHERE r.recipient.merchantId = :merchantId
+            WHERE p.recipient.merchantId = :merchantId
+            AND p.status = 'APPROVED'
+            ORDER BY p.paymentId DESC
             """)
-    List<Payment> allMerchantReceivedPayments(@Param("merchantId") Long merchantId);
+    List<PaymentResponse> allMerchantReceivedPayments(@Param("merchantId") Long merchantId);
 
     @Query("""
             SELECT DISTINCT p

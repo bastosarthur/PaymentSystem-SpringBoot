@@ -63,7 +63,9 @@ public class PaymentRequest {
     protected PaymentRequest() {
     }
 
-    public PaymentRequest(Merchant recipient, Customer sender, BigDecimal amount, String paymentMethod) {
+    public PaymentRequest(Payment payment, Merchant recipient, Customer sender,
+                          BigDecimal amount, String paymentMethod) {
+        this.payment = payment;
         this.recipient = recipient;
         this.sender = sender;
         this.amount = amount;

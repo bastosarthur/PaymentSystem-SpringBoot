@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +17,17 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "payment_id")
     private Long paymentId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false, updatable = false)
+    private Customer sender;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recipient_id", nullable = false, updatable = false)
+    private Merchant recipient;
+
+    @Column(name = "amount", nullable = false, updatable = false)
+    private BigDecimal amount;
 
     @OneToMany(mappedBy = "payment")
     private List<PaymentRequest> paymentRequests = new ArrayList<>();
@@ -33,7 +45,14 @@ public class Payment {
 
     protected Payment() {}
 
+    public Payment(Customer sender, Merchant recipient, BigDecimal amount) {
+        this.sender = sender;
+        this.recipient = recipient;
+        this.amount = amount;
+    }
+
     public Payment(PaymentRequest paymentRequest) {
+        this(paymentRequest.getSender(), paymentRequest.getRecipient(), paymentRequest.getAmount());
         this.paymentRequests.add(paymentRequest);
         paymentRequest.setPayment(this);
     }
@@ -44,6 +63,30 @@ public class Payment {
 
     public void setPaymentId(Long newPaymentId) {
         this.paymentId = newPaymentId;
+    }
+
+    public Customer getSender() {
+        return sender;
+    }
+
+    public void setSender(Customer newSender) {
+        this.sender = newSender;
+    }
+
+    public Merchant getRecipient() {
+        return recipient;
+    }
+
+    public void setRecipient(Merchant newRecipient) {
+        this.recipient = newRecipient;
+    }
+
+    public BigDecimal getAmount() {
+        return amount;
+    }
+
+    public void setAmount(BigDecimal newAmount) {
+        this.amount = newAmount;
     }
 
     public List<PaymentRequest> getPaymentRequestList() {

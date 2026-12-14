@@ -3,9 +3,25 @@ package org.example.dto.responses;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
+@JsonPropertyOrder({
+        "paymentId",
+        "senderId",
+        "recipientId",
+        "amount",
+        "status",
+        "createdAt",
+        "completedAt",
+        "payRequest"
+})
+
 public class PaymentResponse {
 
     private Long paymentId;
+    private Long senderId;
+    private Long recipientId;
     private BigDecimal amount;
     private String status;
     private LocalDateTime createdAt;
@@ -20,9 +36,11 @@ public class PaymentResponse {
         this.payRequest = payRequest;
     }
 
-    public PaymentResponse(Long paymentId, BigDecimal amount, String status, LocalDateTime createdAt,
-                           LocalDateTime completedAt, PayReqResponse payRequest) {
+    public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, String status,
+                           LocalDateTime createdAt, LocalDateTime completedAt, PayReqResponse payRequest) {
         this.paymentId = paymentId;
+        this.senderId = senderId;
+        this.recipientId = recipientId;
         this.amount = amount;
         this.status = status;
         this.createdAt = createdAt;
@@ -30,13 +48,26 @@ public class PaymentResponse {
         this.payRequest = payRequest;
     }
 
-    public PaymentResponse(Long paymentId, BigDecimal amount, String status, LocalDateTime createdAt,
-                           LocalDateTime completedAt) {
+    public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, String status,
+                           LocalDateTime createdAt, LocalDateTime completedAt) {
         this.paymentId = paymentId;
+        this.senderId = senderId;
+        this.recipientId = recipientId;
         this.amount = amount;
         this.status = status;
         this.createdAt = createdAt;
         this.completedAt = completedAt;
+    }
+
+    public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, String status,
+                           LocalDateTime createdAt, PayReqResponse payRequest) {
+        this.paymentId = paymentId;
+        this.senderId = senderId;
+        this.recipientId = recipientId;
+        this.amount = amount;
+        this.status = status;
+        this.createdAt = createdAt;
+        this.payRequest = payRequest;
     }
 
     public Long getPaymentId() {
@@ -45,6 +76,22 @@ public class PaymentResponse {
 
     public void setPaymentId(Long newPaymentId) {
         this.paymentId = newPaymentId;
+    }
+
+    public Long getSenderId() {
+        return senderId;
+    }
+
+    public void setSenderId(Long newSenderId) {
+        this.senderId = newSenderId;
+    }
+
+    public Long getRecipientId() {
+        return recipientId;
+    }
+
+    public void setRecipientId(Long newRecipientId) {
+        this.recipientId = newRecipientId;
     }
 
     public PayReqResponse getPayRequest() {
