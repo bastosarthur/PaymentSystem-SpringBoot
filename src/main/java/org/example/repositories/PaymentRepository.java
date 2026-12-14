@@ -32,7 +32,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<PaymentResponse> allCustomerPayments(@Param("senderId") Long senderId);
 
     @Query("""
-            SELECT new org.example.dto.responses.PaymentResponse(
+            SELECT DISTINCT new org.example.dto.responses.PaymentResponse(
                         p.paymentId,
                         r.amount,
                         p.status,
@@ -47,13 +47,18 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<PaymentResponse> customerPaymentsByStatus(@Param("customerId") Long customerId, @Param("status") String status);
 
     @Query("""
-            SELECT DISTINCT p
+            SELECT DISTINCT new org.example.dto.responses.PaymentResponse(
+                        p.paymentId,
+                        r.amount,
+                        p.status,
+                        p.createdAt,
+                        p.completedAt)
             FROM Payment p
             JOIN p.paymentRequests r
             WHERE r.sender.customerId = :customerId
             AND DATE(p.createdAt) = :date
             """)
-    List<Payment> customerPaymentsByDate(@Param("customerId") Long customerId, @Param("date") LocalDate date);
+    List<PaymentResponse> customerPaymentsByDate(@Param("customerId") Long customerId, @Param("date") LocalDate date);
 
     @Query("""
             SELECT DISTINCT p

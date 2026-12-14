@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.PostConstruct;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -97,6 +98,15 @@ public class PaymentQueryService {
             throw new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND);
         }
         return paymentRep.customerPaymentsByStatus(customerId, status.toUpperCase());
+    }
+
+    @Transactional(readOnly = true)
+    public List<PaymentResponse> customerPaymentsByDate(Long customerId, LocalDate date) {
+
+        if (!customerRep.existsById(customerId)) {
+            throw new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND);
+        }
+        return paymentRep.customerPaymentsByDate(customerId, date);
     }
 
 

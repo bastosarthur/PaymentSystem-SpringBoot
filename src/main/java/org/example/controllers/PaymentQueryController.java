@@ -13,6 +13,7 @@ import jakarta.validation.constraints.*;
 import jakarta.validation.Valid;
 import jakarta.annotation.PostConstruct;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -55,6 +56,16 @@ public class PaymentQueryController {
             @RequestParam @Pattern(regexp = ValidationPatterns.PAYMENT_STATUS_REGEX) String status) {
 
         List<PaymentResponse> responseList = queryService.customerPaymentsByStatus(customerId, status);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
+    @GetMapping("/{customerId}/payments/date")
+    public ResponseEntity<List<PaymentResponse>> customerPaymentsByDate(
+            @PathVariable @Positive @Min(value = 10000) Long customerId,
+            @RequestParam @PastOrPresent LocalDate date) {
+
+        List<PaymentResponse> responseList = queryService.customerPaymentsByDate(customerId, date);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
