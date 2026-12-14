@@ -133,7 +133,7 @@ public class PaymentService {
         }
 
         List<PaymentRequest> payRequestList =
-                payRequestRep.allPaymentRequestsPerPayment(payment.getPaymentId());
+                payRequestRep.paymentRequestsForSinglePayment(payment.getPaymentId());
         for (PaymentRequest pr : payRequestList) {
             pr.setStatus("EXPIRED");
         }

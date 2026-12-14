@@ -45,18 +45,6 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    /*
-    @GetMapping("/find/allpayrequestperpayment")
-    public ResponseEntity<List<PayReqResponse>> allPayRequestPerPayment(
-            @Valid @RequestBody AllPayReqPerPaymentRequest request) {
-
-        List<PayReqResponse> responseList = paymentService.allPayReqPerPayment(request);
-
-        return ResponseEntity.status(HttpStatus.OK).body(responseList);
-    }
-     */
-
-
     @PostMapping("/completed")
     public ResponseEntity<PayReqResponse> completedPayment(@Valid @RequestBody CompletedPaymentRequest request) {
 

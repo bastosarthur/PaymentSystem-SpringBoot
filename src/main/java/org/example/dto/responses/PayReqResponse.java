@@ -3,6 +3,21 @@ package org.example.dto.responses;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
+@JsonPropertyOrder({
+        "paymentId",
+        "payRequestId",
+        "customerId",
+        "merchantId",
+        "status",
+        "amount",
+        "paymentMethod",
+        "createdAt",
+        "completedAt",
+        "expirationDate"
+})
+
 public class PayReqResponse {
 
     private Long paymentId;

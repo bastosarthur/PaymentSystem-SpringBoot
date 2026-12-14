@@ -16,13 +16,31 @@ import java.util.Optional;
 @Repository
 public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, Long> {
 
+    // For PaymentQueryService.allPayRequestsPerPayment()
     @Query("""
-            SELECT r
+            SELECT new org.example.dto.responses.PayReqResponse(
+                        r.payment.paymentId,
+                        r.payRequestId,
+                        r.status,
+                        r.recipient.merchantId,
+                        r.sender.customerId,
+                        r.amount,
+                        r.paymentMethod,
+                        r.createdAt,
+                        r.expirationDate)
             FROM PaymentRequest r
             WHERE r.payment.paymentId = :paymentId
             ORDER BY r.payRequestId DESC
             """)
-    List<PaymentRequest> allPaymentRequestsPerPayment(@Param("paymentId") Long paymentId);
+    List<PayReqResponse> allPaymentRequestsPerPayment(@Param("paymentId") Long paymentId);
+
+    // For new PaymentService.completePayment()
+    @Query("""
+            SELECT r
+            FROM PaymentRequest r
+            WHERE r.payment.paymentId = :paymentId
+            """)
+    List<PaymentRequest> paymentRequestsForSinglePayment(@Param("paymentId") Long paymentId);
 
     @Query("""
             SELECT new org.example.dto.responses.PayReqResponse(
