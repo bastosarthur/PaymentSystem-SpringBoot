@@ -63,7 +63,12 @@ public class PaymentQueryService {
         if (!paymentRep.existsById(paymentId)) {
             throw new ResourceNotFoundException(ErrorMessages.PAYMENT_NOT_FOUND);
         }
-        return payRequestRep.allPaymentRequestsPerPayment(paymentId);
+        List<PayReqResponse> responseList = payRequestRep.allPaymentRequestsPerPayment(paymentId);
+        PayReqResponse response = responseList.getFirst();
+        if (!response.getCustomerId().equals(customerId)) {
+            throw new ResourceNotReachableException();
+        }
+        return responseList;
     }
 
     @Transactional(readOnly = true)

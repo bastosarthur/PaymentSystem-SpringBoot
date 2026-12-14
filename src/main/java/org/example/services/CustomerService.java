@@ -100,19 +100,21 @@ public class CustomerService {
             tryCustomer.setName(request.getName());
         }
         if ("BUSINESS".equalsIgnoreCase(tryCustomer.getType()) && request.getCnpj() != null) {
-            if (customerRep.existsByCnpj(request.getCnpj())) {
+            if (request.getCnpj().equals(tryCustomer.getCnpj()) || customerRep.existsByCnpj(request.getCnpj())) {
                 throw new ResourceAlreadyRegisteredException(ErrorMessages.CNPJ_ALREADY_REGISTERED);
             }
             tryCustomer.setCnpj(request.getCnpj());
         }
         if (request.getEmail() != null) {
-            if (customerRep.existsByEmailIgnoreCase(request.getEmail())) {
+            if (request.getEmail().equals(tryCustomer.getEmail()) ||
+                    customerRep.existsByEmailIgnoreCase(request.getEmail())) {
                 throw new ResourceAlreadyRegisteredException(ErrorMessages.EMAIL_ALREADY_REGISTERED);
             }
             tryCustomer.setEmail(request.getEmail());
         }
         if (request.getPhone() != null) {
-            if (customerRep.existsByPhone(request.getPhone())) {
+            if (request.getPhone().equals(tryCustomer.getPhone()) ||
+                    customerRep.existsByPhone(request.getPhone())) {
                 throw new ResourceAlreadyRegisteredException(ErrorMessages.PHONE_ALREADY_REGISTERED);
             }
             tryCustomer.setPhone(request.getPhone());
