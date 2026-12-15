@@ -105,10 +105,10 @@ public class PaymentQueryController {
     }
 
     @GetMapping("/merchant/{merchantId}/payments/received")
-    public ResponseEntity<List<PaymentResponse>> allMerchantReceivedPayments(
+    public ResponseEntity<List<PaymentSummary>> allMerchantReceivedPayments(
             @PathVariable @Positive @Min(value = 1000) Long merchantId) {
 
-        List<PaymentResponse> responseList = queryService.allMerchantReceivedPayments(merchantId);
+        List<PaymentSummary> responseList = queryService.allMerchantReceivedPayments(merchantId);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
