@@ -36,27 +36,6 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
             """)
     List<PaymentRequestSummary> allPaymentRequestsPerPayment(@Param("paymentId") Long paymentId);
 
-    /*
-    // For PaymentQueryService.allPayRequestsPerPayment()
-    @Query("""
-            SELECT new org.example.dto.responses.PayReqResponse(
-                        r.payment.paymentId,
-                        r.payRequestId,
-                        r.status,
-                        r.recipient.merchantId,
-                        r.sender.customerId,
-                        r.amount,
-                        r.paymentMethod,
-                        r.createdAt,
-                        r.expirationDate)
-            FROM PaymentRequest r
-            WHERE r.payment.paymentId = :paymentId
-            ORDER BY r.payRequestId DESC
-            """)
-    List<PayReqResponse> allPaymentRequestsPerPayment(@Param("paymentId") Long paymentId);
-
-     */
-
     // For new PaymentService.completePayment()
     @Query("""
             SELECT r
@@ -66,22 +45,22 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
     List<PaymentRequest> paymentRequestsForSinglePayment(@Param("paymentId") Long paymentId);
 
     @Query("""
-            SELECT new org.example.dto.responses.PayReqResponse(
-                        r.payment.paymentId,
-                        r.payRequestId,
-                        r.status,
-                        r.recipient.merchantId,
-                        r.sender.customerId,
-                        r.amount,
-                        r.paymentMethod,
-                        r.createdAt,
-                        r.expirationDate
-                                    )
+            SELECT
+                r.payment.paymentId AS paymentId,
+                r.payRequestId AS payRequestId,
+                r.recipient.merchantId AS merchantId,
+                r.sender.customerId AS customerId,
+                r.status AS status,
+                r.amount AS amount,
+                r.paymentMethod AS paymentMethod,
+                r.createdAt AS createdAt,
+                r.payment.completedAt AS completedAt,
+                r.expirationDate AS expirationDate
             FROM PaymentRequest r
             WHERE r.sender.customerId = :customerId
             ORDER BY r.payRequestId DESC
             """)
-    List<PayReqResponse> allCustomerPayRequests(@Param("customerId") Long customerId);
+    List<PaymentRequestSummary> allCustomerPayRequests(@Param("customerId") Long customerId);
 
     @Query("""
             SELECT new org.example.dto.responses.PayReqResponse(
