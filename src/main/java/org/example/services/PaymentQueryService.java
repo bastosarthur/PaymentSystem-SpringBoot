@@ -1,6 +1,7 @@
 package org.example.services;
 
 import org.example.dto.projections.PaymentRequestSummary;
+import org.example.dto.projections.StatusPercentage;
 import org.example.dto.responses.PayReqResponse;
 import org.example.dto.responses.PaymentResponse;
 import org.example.repositories.*;
@@ -160,6 +161,12 @@ public class PaymentQueryService {
             throw new ResourceNotFoundException(ErrorMessages.MERCHANT_NOT_FOUND);
         }
         return payRequestRep.merchantPayRequestsByDate(merchantId, date);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StatusPercentage> payRequestsPercentageByStatus() {
+
+        return payRequestRep.payRequestsPercentageByStatus();
     }
 
 

@@ -2,6 +2,7 @@ package org.example.controllers;
 
 import org.example.dto.ValidationPatterns;
 import org.example.dto.projections.PaymentRequestSummary;
+import org.example.dto.projections.StatusPercentage;
 import org.example.dto.responses.*;
 import org.example.dto.requests.*;
 import org.example.services.PaymentQueryService;
@@ -156,6 +157,14 @@ public class PaymentQueryController {
             @RequestParam @PastOrPresent LocalDate date) {
 
         List<PaymentRequestSummary> responseList = queryService.merchantPayRequestsByDate(merchantId, date);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
+    @GetMapping("/analytics/payrequests/status/percentage")
+    public ResponseEntity<List<StatusPercentage>> payRequestsPercentageByStatus() {
+
+        List<StatusPercentage> responseList = queryService.payRequestsPercentageByStatus();
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }

@@ -1,6 +1,7 @@
 package org.example.repositories;
 
 import jakarta.persistence.LockModeType;
+import org.example.dto.projections.StatusPercentage;
 import org.example.dto.responses.PaymentResponse;
 import org.example.entities.Payment;
 import org.springframework.data.jpa.repository.Lock;
