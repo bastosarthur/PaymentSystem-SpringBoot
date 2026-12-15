@@ -100,6 +100,15 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
+    public List<PaymentRequestSummary> customerPayRequestsByDate(Long customerId, LocalDate date) {
+
+        if (!customerRep.existsById(customerId)) {
+            throw new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND);
+        }
+        return payRequestRep.customerPayRequestsByDate(customerId, date);
+    }
+
+    @Transactional(readOnly = true)
     public List<PaymentResponse> allMerchantReceivedPayments(Long merchantId) {
 
         if (!merchantRep.existsById(merchantId)) {
