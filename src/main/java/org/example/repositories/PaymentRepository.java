@@ -99,20 +99,20 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<PaymentSummary> merchantPaymentsByDate(@Param("merchantId") Long merchantId, @Param("date") LocalDate date);
 
     @Query("""
-            SELECT new org.example.dto.responses.PaymentResponse(
-                        p.paymentId,
-                        p.sender.customerId,
-                        p.recipient.merchantId,
-                        p.amount,
-                        p.status,
-                        p.createdAt,
-                        p.completedAt)
+            SELECT
+                p.paymentId AS paymentId,
+                p.sender.customerId AS customerId,
+                p.recipient.merchantId AS merchantId,
+                p.amount AS amount,
+                p.status AS status,
+                p.createdAt AS createdAt,
+                p.completedAt AS completedAt
             FROM Payment p
             WHERE p.recipient.merchantId = :merchantId
             AND p.status = :status
             ORDER BY p.paymentId DESC
             """)
-    List<PaymentResponse> merchantPaymentsByStatus(@Param("merchantId") Long merchantId, @Param("status") String status);
+    List<PaymentSummary> merchantPaymentsByStatus(@Param("merchantId") Long merchantId, @Param("status") String status);
 
     // COALESCE() deals with a possible nullPointerException and return 0, if there are no r.amount registered.
     @Query("""

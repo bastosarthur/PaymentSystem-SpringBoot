@@ -104,7 +104,7 @@ public class PaymentQueryController {
 
     }
 
-    @GetMapping("/merchant/{merchantId}/payments/received")
+    @GetMapping("/merchant/{merchantId}/payments/completed")
     public ResponseEntity<List<PaymentSummary>> allMerchantReceivedPayments(
             @PathVariable @Positive @Min(value = 1000) Long merchantId) {
 
@@ -124,11 +124,11 @@ public class PaymentQueryController {
     }
 
     @GetMapping("/merchant/{merchantId}/payments/status")
-    public ResponseEntity<List<PaymentResponse>> merchantPaymentsByStatus(
+    public ResponseEntity<List<PaymentSummary>> merchantPaymentsByStatus(
             @PathVariable @Min(value = 1000) Long merchantId,
             @RequestParam @Pattern(regexp = ValidationPatterns.PAYMENT_STATUS_REGEX) String status) {
 
-        List<PaymentResponse> responseList = queryService.merchantPaymentsByStatus(merchantId, status);
+        List<PaymentSummary> responseList = queryService.merchantPaymentsByStatus(merchantId, status);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }

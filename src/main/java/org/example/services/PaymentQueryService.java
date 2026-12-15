@@ -129,7 +129,7 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentResponse> merchantPaymentsByStatus(Long merchantId, String status) {
+    public List<PaymentSummary> merchantPaymentsByStatus(Long merchantId, String status) {
 
         if (!merchantRep.existsById(merchantId)) {
             throw new ResourceNotFoundException(ErrorMessages.MERCHANT_NOT_FOUND);
