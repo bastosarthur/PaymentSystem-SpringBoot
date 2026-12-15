@@ -84,7 +84,7 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentResponse> customerPaymentsByDate(Long customerId, LocalDate date) {
+    public List<PaymentSummary> customerPaymentsByDate(Long customerId, LocalDate date) {
 
         if (!customerRep.existsById(customerId)) {
             throw new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND);
