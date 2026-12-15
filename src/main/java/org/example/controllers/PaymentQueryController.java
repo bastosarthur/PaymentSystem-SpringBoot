@@ -54,11 +54,11 @@ public class PaymentQueryController {
     }
 
     @GetMapping("/customer/{customerId}/payments/status")
-    public ResponseEntity<List<PaymentResponse>> customerPaymentsByStatus(
+    public ResponseEntity<List<PaymentSummary>> customerPaymentsByStatus(
             @PathVariable @Positive @Min(value = 10000) Long customerId,
             @RequestParam @Pattern(regexp = ValidationPatterns.PAYMENT_STATUS_REGEX) String status) {
 
-        List<PaymentResponse> responseList = queryService.customerPaymentsByStatus(customerId, status);
+        List<PaymentSummary> responseList = queryService.customerPaymentsByStatus(customerId, status);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
