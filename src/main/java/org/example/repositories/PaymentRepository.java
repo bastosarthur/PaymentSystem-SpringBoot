@@ -2,7 +2,9 @@ package org.example.repositories;
 
 import jakarta.persistence.LockModeType;
 import org.example.dto.projections.PaymentSummary;
+import org.example.dto.projections.StatusAverage;
 import org.example.dto.projections.StatusPercentage;
+import org.example.dto.projections.StatusSum;
 import org.example.dto.responses.PaymentResponse;
 import org.example.entities.Payment;
 import org.springframework.data.jpa.repository.Lock;
@@ -115,35 +117,23 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<PaymentSummary> merchantPaymentsByStatus(@Param("merchantId") Long merchantId, @Param("status") String status);
 
     // COALESCE() deals with a possible nullPointerException and return 0, if there are no r.amount registered.
-    @Query("""
-            SELECT COALESCE(SUM(r.amount), 0)
-            FROM Payment p
-            JOIN p.paymentRequests r
-            WHERE r.status = :rstatus
-            AND p.status = :pstatus
-            AND r.payRequestId = (
-                        SELECT MAX(r2.payRequestId)
-                        FROM PaymentRequest r2
-                        WHERE r2.payment = p
-                        AND r2.status = :rstatus)
-            """)
-    BigDecimal sumPaymentsByStatus(@Param("rstatus") String rstatus, @Param("pstatus") String pstatus);
+    @Query(value = """
+            SELECT COALESCE(SUM(p.amount), 0) AS sum,
+                        p.status AS status
+            FROM payment_system.payments p
+            GROUP BY p.status
+            """, nativeQuery = true)
+    List<StatusSum> sumPaymentsByStatus();
 
 
     // Service needs to convert the return Double of this method into BigDecimal.valueOf()...
-    @Query("""
-            SELECT COALESCE(AVG(r.amount), 0)
-            FROM Payment p
-            JOIN p.paymentRequests r
-            WHERE r.status = :rstatus
-            AND p.status = :pstatus
-            AND r.payRequestId = (
-                        SELECT MAX(r2.payRequestId)
-                        FROM PaymentRequest r2
-                        WHERE r2.payment = p
-                        AND r2.status = :rstatus)
-            """)
-    Double avgPaymentsByStatus(@Param("rstatus") String rstatus, @Param("pstatus") String pstatus);
+    @Query(value = """
+            SELECT COALESCE(ROUND(AVG(p.amount), 2), 0) AS average,
+                        p.status AS status
+            FROM payment_system.payments p
+            GROUP BY p.status
+            """, nativeQuery = true)
+    List<StatusAverage> avgPaymentsByStatus();
 
     @Query(value = """
             SELECT p.status AS status,

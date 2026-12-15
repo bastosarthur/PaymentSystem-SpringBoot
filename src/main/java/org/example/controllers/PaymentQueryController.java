@@ -4,6 +4,7 @@ import org.example.dto.ValidationPatterns;
 import org.example.dto.projections.PaymentRequestSummary;
 import org.example.dto.projections.PaymentSummary;
 import org.example.dto.projections.StatusPercentage;
+import org.example.dto.projections.StatusSum;
 import org.example.dto.responses.*;
 import org.example.dto.requests.*;
 import org.example.services.PaymentQueryService;
@@ -16,6 +17,7 @@ import jakarta.validation.constraints.*;
 import jakarta.validation.Valid;
 import jakarta.annotation.PostConstruct;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -162,6 +164,8 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
+    // Analytics & Reports //
+
     @GetMapping("/analytics/payrequests/status/percentage")
     public ResponseEntity<List<StatusPercentage>> payRequestsPercentageByStatus() {
 
@@ -169,6 +173,23 @@ public class PaymentQueryController {
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
+
+    @GetMapping("/analytics/payments/status/sum")
+    public ResponseEntity<List<StatusSum>> sumPaymentsByStatus() {
+
+        List<StatusSum> responseList = queryService.sumPaymentsByStatus();
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
+    @GetMapping("/analytics/payments/status/percentage")
+    public ResponseEntity<List<StatusPercentage>> paymentsPercentageByStatus() {
+
+        List<StatusPercentage> responseList = queryService.paymentsPercentageByStatus();
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
 
 
 
