@@ -33,7 +33,7 @@ public class PaymentQueryController {
         System.out.println("PaymentQueryController has been initialized successfully.");
     }
 
-    @GetMapping("/{customerId}/payments/all")
+    @GetMapping("/customer/{customerId}/payments/all")
     public ResponseEntity<List<PaymentResponse>> allCustomerPayments(
             @PathVariable @Positive @Min(value = 10000) Long customerId) {
 
@@ -42,7 +42,7 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("{customerId}/payrequests/all")
+    @GetMapping("/customer/{customerId}/payrequests/all")
     public ResponseEntity<List<PaymentRequestSummary>> allCustomerPayRequests(
             @PathVariable @Positive @Min(value = 10000) Long customerId) {
 
@@ -51,7 +51,7 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/{customerId}/payments/status")
+    @GetMapping("/customer/{customerId}/payments/status")
     public ResponseEntity<List<PaymentResponse>> customerPaymentsByStatus(
             @PathVariable @Positive @Min(value = 10000) Long customerId,
             @RequestParam @Pattern(regexp = ValidationPatterns.PAYMENT_STATUS_REGEX) String status) {
@@ -61,7 +61,7 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/{customerId}/payrequests/date")
+    @GetMapping("/customer/{customerId}/payrequests/date")
     public ResponseEntity<List<PaymentRequestSummary>> customerPayRequestsByDate(
             @PathVariable @Min(value = 10000) Long customerId,
             @RequestParam @PastOrPresent LocalDate date) {
@@ -71,7 +71,7 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/{customerId}/payments/date")
+    @GetMapping("/customer/{customerId}/payments/date")
     public ResponseEntity<List<PaymentResponse>> customerPaymentsByDate(
             @PathVariable @Positive @Min(value = 10000) Long customerId,
             @RequestParam @PastOrPresent LocalDate date) {
@@ -81,7 +81,7 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/{customerId}/payrequests/status")
+    @GetMapping("/customer/{customerId}/payrequests/status")
     public ResponseEntity<List<PaymentRequestSummary>> customerPayRequestsByStatus(
             @PathVariable @Min(value = 10000) Long customerId,
             @RequestParam @Pattern(regexp = ValidationPatterns.PAY_REQUEST_STATUS_REGEX) String status) {
@@ -92,7 +92,7 @@ public class PaymentQueryController {
 
     }
 
-    @GetMapping("/{merchantId}/payments/received")
+    @GetMapping("/merchant/{merchantId}/payments/received")
     public ResponseEntity<List<PaymentResponse>> allMerchantReceivedPayments(
             @PathVariable @Positive @Min(value = 1000) Long merchantId) {
 
@@ -101,7 +101,7 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/{merchantId}/payments/received/date")
+    @GetMapping("/merchant/{merchantId}/payments/received/date")
     public ResponseEntity<List<PaymentResponse>> merchantPaymentsByDate(
             @PathVariable @Min(value = 1000) Long merchantId,
             @RequestParam @PastOrPresent LocalDate date) {
@@ -111,7 +111,7 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/{merchantId}/payments/bystatus")
+    @GetMapping("/merchant/{merchantId}/payments/status")
     public ResponseEntity<List<PaymentResponse>> merchantPaymentsByStatus(
             @PathVariable @Min(value = 1000) Long merchantId,
             @RequestParam @Pattern(regexp = ValidationPatterns.PAYMENT_STATUS_REGEX) String status) {
@@ -130,7 +130,17 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/{customerId}/payrequests/payment")
+    @GetMapping("/merchant/{merchantId}/payrequests/status")
+    public ResponseEntity<List<PaymentRequestSummary>> merchantPayRequestsByStatus(
+            @PathVariable @Min(value = 1000) Long merchantId,
+            @RequestParam @Pattern(regexp = ValidationPatterns.PAY_REQUEST_STATUS_REGEX) String status) {
+
+        List<PaymentRequestSummary> responseList = queryService.merchantPayRequestsByStatus(merchantId, status);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
+    @GetMapping("/customer/{customerId}/payrequests/payment")
     public ResponseEntity<List<PaymentRequestSummary>> allPayRequestsPerPayment(
             @PathVariable @Min(value = 10000) Long customerId,
             @RequestParam @Min(value = 500000) Long paymentId) {

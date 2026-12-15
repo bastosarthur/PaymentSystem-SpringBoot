@@ -121,13 +121,23 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
     List<PaymentRequestSummary> allMerchantPayRequests(@Param("merchantId") Long merchantId);
 
     @Query("""
-            SELECT r
+            SELECT
+                r.payment.paymentId AS paymentId,
+                r.payRequestId AS payRequestId,
+                r.recipient.merchantId AS merchantId,
+                r.sender.customerId AS customerId,
+                r.status AS status,
+                r.amount AS amount,
+                r.paymentMethod AS paymentMethod,
+                r.createdAt AS createdAt,
+                r.payment.completedAt AS completedAt,
+                r.expirationDate AS expirationDate
             FROM PaymentRequest r
             WHERE r.recipient.merchantId = :merchantId
             AND r.status = :status
             ORDER BY r.payRequestId DESC
             """)
-    List<PaymentRequest> merchantPayRequestsByStatus
+    List<PaymentRequestSummary> merchantPayRequestsByStatus
             (@Param("merchantId") Long merchantId, @Param("status") String status);
 
 

@@ -144,6 +144,15 @@ public class PaymentQueryService {
         return payRequestRep.allMerchantPayRequests(merchantId);
     }
 
+    @Transactional(readOnly = true)
+    public List<PaymentRequestSummary> merchantPayRequestsByStatus(Long merchantId, String status) {
+
+        if (!merchantRep.existsById(merchantId)) {
+            throw new ResourceNotFoundException(ErrorMessages.MERCHANT_NOT_FOUND);
+        }
+        return payRequestRep.merchantPayRequestsByStatus(merchantId, status.toUpperCase());
+    }
+
 
 
 
