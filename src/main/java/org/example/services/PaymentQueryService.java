@@ -136,7 +136,7 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PayReqResponse> allMerchantPayRequests(Long merchantId) {
+    public List<PaymentRequestSummary> allMerchantPayRequests(Long merchantId) {
 
         if (!merchantRep.existsById(merchantId)) {
             throw new ResourceNotFoundException(ErrorMessages.MERCHANT_NOT_FOUND);
