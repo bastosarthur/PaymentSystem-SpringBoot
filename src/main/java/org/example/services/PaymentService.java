@@ -89,7 +89,7 @@ public class PaymentService {
         PaymentRequest oldPayRequest = payRequestRep.findSinglePaymentRequest(payment.getPaymentId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.PAYMENT_REQUEST_NOT_FOUND));
         if (!oldPayRequest.getRecipient().getMerchantId().equals(request.getMerchantId())) {
-            throw new ResourceNotReachableException(ErrorMessages.ACCESS_DENIED);
+            throw new ResourceNotReachableException();
         }
         PaymentRequest newPayRequest = new PaymentRequest(
                 payment, oldPayRequest.getRecipient(), oldPayRequest.getSender(), oldPayRequest.getAmount(),
