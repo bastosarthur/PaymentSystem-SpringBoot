@@ -1,10 +1,7 @@
 package org.example.controllers;
 
 import org.example.dto.ValidationPatterns;
-import org.example.dto.projections.PaymentRequestSummary;
-import org.example.dto.projections.PaymentSummary;
-import org.example.dto.projections.StatusPercentage;
-import org.example.dto.projections.StatusSum;
+import org.example.dto.projections.*;
 import org.example.dto.responses.*;
 import org.example.dto.requests.*;
 import org.example.services.PaymentQueryService;
@@ -186,6 +183,14 @@ public class PaymentQueryController {
     public ResponseEntity<List<StatusPercentage>> paymentsPercentageByStatus() {
 
         List<StatusPercentage> responseList = queryService.paymentsPercentageByStatus();
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
+    @GetMapping("/analytics/payments/status/avg")
+    public ResponseEntity<List<StatusAverage>> avgPaymentsByStatus() {
+
+        List<StatusAverage> responseList = queryService.avgPaymentsByStatus();
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
