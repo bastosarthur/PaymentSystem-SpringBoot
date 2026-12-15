@@ -1,6 +1,7 @@
 package org.example.services;
 
 import org.example.dto.projections.PaymentRequestSummary;
+import org.example.dto.projections.PaymentSummary;
 import org.example.dto.projections.StatusPercentage;
 import org.example.dto.responses.PayReqResponse;
 import org.example.dto.responses.PaymentResponse;
@@ -38,7 +39,7 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentResponse> allCustomerPayments(Long customerId) {
+    public List<PaymentSummary> allCustomerPayments(Long customerId) {
 
         if (!customerRep.existsById(customerId)) {
             throw new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND);

@@ -1,6 +1,5 @@
 package org.example.dto.projections;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import java.math.BigDecimal;
@@ -21,23 +20,23 @@ import java.time.LocalDateTime;
 
 public interface PaymentRequestSummary {
 
-        Long getPaymentId();
+    Long getPaymentId();
 
-        Long getPayRequestId();
+    Long getPayRequestId();
 
-        Long getMerchantId();
+    Long getMerchantId();
 
-        Long getCustomerId();
+    Long getCustomerId();
 
-        String getStatus();
+    String getStatus();
 
-        BigDecimal getAmount();
+    BigDecimal getAmount();
 
-        String getPaymentMethod();
+    String getPaymentMethod();
 
-        LocalDateTime getCreatedAt();
+    LocalDateTime getCreatedAt();
 
-        LocalDateTime getCompletedAt();
+    LocalDateTime getCompletedAt();
 
-        LocalDateTime getExpirationDate();
+    LocalDateTime getExpirationDate();
 }

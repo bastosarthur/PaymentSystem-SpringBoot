@@ -1,6 +1,7 @@
 package org.example.repositories;
 
 import jakarta.persistence.LockModeType;
+import org.example.dto.projections.PaymentSummary;
 import org.example.dto.projections.StatusPercentage;
 import org.example.dto.responses.PaymentResponse;
 import org.example.entities.Payment;
@@ -19,19 +20,19 @@ import java.util.Optional;
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     @Query("""
-            SELECT new org.example.dto.responses.PaymentResponse(
-                        p.paymentId,
-                        p.sender.customerId,
-                        p.recipient.merchantId,
-                        p.amount,
-                        p.status,
-                        p.createdAt,
-                        p.completedAt)
+            SELECT
+                p.paymentId AS paymentId,
+                p.sender.customerId AS customerId,
+                p.recipient.merchantId AS merchantId,
+                p.amount AS amount,
+                p.status AS status,
+                p.createdAt AS createdAt,
+                p.completedAt AS completedAt
             FROM Payment p
             WHERE p.sender.customerId = :customerId
             ORDER BY p.paymentId DESC
             """)
-    List<PaymentResponse> allCustomerPayments(@Param("customerId") Long customerId);
+    List<PaymentSummary> allCustomerPayments(@Param("customerId") Long customerId);
 
     @Query("""
             SELECT new org.example.dto.responses.PaymentResponse(
