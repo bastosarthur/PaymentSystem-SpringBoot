@@ -91,7 +91,7 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PayReqResponse> customerPayRequestsByStatus(Long customerId, String status) {
+    public List<PaymentRequestSummary> customerPayRequestsByStatus(Long customerId, String status) {
 
         if (!customerRep.existsById(customerId)) {
             throw new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND);
