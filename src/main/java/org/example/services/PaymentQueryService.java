@@ -1,5 +1,6 @@
 package org.example.services;
 
+import org.example.dto.projections.PaymentRequestSummary;
 import org.example.dto.responses.PayReqResponse;
 import org.example.dto.responses.PaymentResponse;
 import org.example.repositories.*;
@@ -55,7 +56,7 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PayReqResponse> allPayRequestsPerPayment(Long customerId, Long paymentId) {
+    public List<PaymentRequestSummary> allPayRequestsPerPayment(Long customerId, Long paymentId) {
 
         if (!customerRep.existsById(customerId)) {
             throw new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND);
@@ -63,8 +64,8 @@ public class PaymentQueryService {
         if (!paymentRep.existsById(paymentId)) {
             throw new ResourceNotFoundException(ErrorMessages.PAYMENT_NOT_FOUND);
         }
-        List<PayReqResponse> responseList = payRequestRep.allPaymentRequestsPerPayment(paymentId);
-        PayReqResponse response = responseList.getFirst();
+        List<PaymentRequestSummary> responseList = payRequestRep.allPaymentRequestsPerPayment(paymentId);
+        PaymentRequestSummary response = responseList.getFirst();
         if (!response.getCustomerId().equals(customerId)) {
             throw new ResourceNotReachableException();
         }

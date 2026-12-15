@@ -1,6 +1,7 @@
 package org.example.controllers;
 
 import org.example.dto.ValidationPatterns;
+import org.example.dto.projections.PaymentRequestSummary;
 import org.example.dto.responses.*;
 import org.example.dto.requests.*;
 import org.example.services.PaymentQueryService;
@@ -120,11 +121,11 @@ public class PaymentQueryController {
     }
 
     @GetMapping("/{customerId}/payrequests/payment")
-    public ResponseEntity<List<PayReqResponse>> allPayRequestsPerPayment(
+    public ResponseEntity<List<PaymentRequestSummary>> allPayRequestsPerPayment(
             @PathVariable @Min(value = 10000) Long customerId,
             @RequestParam @Min(value = 500000) Long paymentId) {
 
-        List<PayReqResponse> responseList = queryService.allPayRequestsPerPayment(customerId, paymentId);
+        List<PaymentRequestSummary> responseList = queryService.allPayRequestsPerPayment(customerId, paymentId);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }

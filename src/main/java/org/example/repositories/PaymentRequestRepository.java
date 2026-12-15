@@ -1,6 +1,7 @@
 package org.example.repositories;
 
 import jakarta.persistence.LockModeType;
+import org.example.dto.projections.PaymentRequestSummary;
 import org.example.dto.responses.PayReqResponse;
 import org.example.entities.PaymentRequest;
 import org.springframework.data.jpa.repository.Lock;
@@ -18,6 +19,26 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
 
     // For PaymentQueryService.allPayRequestsPerPayment()
     @Query("""
+            SELECT
+                r.payment.paymentId AS paymentId,
+                r.payRequestId AS payRequestId,
+                r.recipient.merchantId AS merchantId,
+                r.sender.customerId AS customerId,
+                r.status AS status,
+                r.amount AS amount,
+                r.paymentMethod AS paymentMethod,
+                r.createdAt AS createdAt,
+                r.payment.completedAt AS completedAt,
+                r.expirationDate AS expirationDate
+            FROM PaymentRequest r
+            WHERE r.payment.paymentId = :paymentId
+            ORDER BY r.payRequestId DESC
+            """)
+    List<PaymentRequestSummary> allPaymentRequestsPerPayment(@Param("paymentId") Long paymentId);
+
+    /*
+    // For PaymentQueryService.allPayRequestsPerPayment()
+    @Query("""
             SELECT new org.example.dto.responses.PayReqResponse(
                         r.payment.paymentId,
                         r.payRequestId,
@@ -33,6 +54,8 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
             ORDER BY r.payRequestId DESC
             """)
     List<PayReqResponse> allPaymentRequestsPerPayment(@Param("paymentId") Long paymentId);
+
+     */
 
     // For new PaymentService.completePayment()
     @Query("""
