@@ -113,12 +113,12 @@ public class PaymentQueryController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/merchant/{merchantId}/payments/received/date")
-    public ResponseEntity<List<PaymentResponse>> merchantPaymentsByDate(
+    @GetMapping("/merchant/{merchantId}/payments/date")
+    public ResponseEntity<List<PaymentSummary>> merchantPaymentsByDate(
             @PathVariable @Min(value = 1000) Long merchantId,
             @RequestParam @PastOrPresent LocalDate date) {
 
-        List<PaymentResponse> responseList = queryService.merchantPaymentsByDate(merchantId, date);
+        List<PaymentSummary> responseList = queryService.merchantPaymentsByDate(merchantId, date);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }

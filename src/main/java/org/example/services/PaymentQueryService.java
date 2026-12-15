@@ -120,7 +120,7 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentResponse> merchantPaymentsByDate(Long merchantId, LocalDate date) {
+    public List<PaymentSummary> merchantPaymentsByDate(Long merchantId, LocalDate date) {
 
         if (!merchantRep.existsById(merchantId)) {
             throw new ResourceNotFoundException(ErrorMessages.MERCHANT_NOT_FOUND);
