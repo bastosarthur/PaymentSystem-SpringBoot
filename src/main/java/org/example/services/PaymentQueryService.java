@@ -153,6 +153,15 @@ public class PaymentQueryService {
         return payRequestRep.merchantPayRequestsByStatus(merchantId, status.toUpperCase());
     }
 
+    @Transactional(readOnly = true)
+    public List<PaymentRequestSummary> merchantPayRequestsByDate(Long merchantId, LocalDate date) {
+
+        if (!merchantRep.existsById(merchantId)) {
+            throw new ResourceNotFoundException(ErrorMessages.MERCHANT_NOT_FOUND);
+        }
+        return payRequestRep.merchantPayRequestsByDate(merchantId, date);
+    }
+
 
 
 
