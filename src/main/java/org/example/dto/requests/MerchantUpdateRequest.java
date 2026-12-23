@@ -26,8 +26,8 @@ public class MerchantUpdateRequest {
     @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = ValidationPatterns.INVALID_PHONE_FORMAT_MESSAGE)
     private String phone;
 
-    @Pattern(regexp = ValidationPatterns.ACC_NUMBER_REGEX, message = ValidationPatterns.INVALID_ACCOUNT_FORMAT_MESSAGE)
-    private String accountNumber;
+    @Min(value = 10000000, message = ValidationPatterns.INVALID_ACCOUNT_FORMAT_MESSAGE)
+    private Long accountNumber;
 
     @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = ValidationPatterns.INVALID_NEW_PASSWORD_FORMAT_MESSAGE)
     private String newPassword;
@@ -82,11 +82,11 @@ public class MerchantUpdateRequest {
         this.phone = newPhone;
     }
 
-    public String getAccountNumber() {
+    public Long getAccountNumber() {
         return accountNumber;
     }
 
-    public void setAccountNumber(String newAccountNumber) {
+    public void setAccountNumber(Long newAccountNumber) {
         this.accountNumber = newAccountNumber;
     }
 

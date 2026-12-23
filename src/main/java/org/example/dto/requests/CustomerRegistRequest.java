@@ -4,6 +4,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import org.example.dto.ValidationPatterns;
+import org.example.enums.CustomerType;
 
 public class CustomerRegistRequest {
 
@@ -15,7 +16,7 @@ public class CustomerRegistRequest {
 
     @NotBlank(message = "Customer type is required.")
     @Pattern(regexp = "^(?i)(PERSON|BUSINESS)$", message = "Invalid customer type. Must be PERSON or BUSINESS")
-    private String type;
+    private CustomerType type;
 
     @NotBlank(message = "Name is required.")
     @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = ValidationPatterns.INVALID_NAME_FORMAT_MESSAGE)
@@ -39,13 +40,13 @@ public class CustomerRegistRequest {
     // starting with "is" (or "get") that is annotated with @AssertTrue.
     @AssertTrue(message = "CPF is required for PERSON and CNPJ is required for BUSINESS.")
     public boolean isDocumentValidForType() {
-        if (type == null || type.isBlank()) {
+        if (type == null) {
             return true; // Let @NotBlank on 'type' report the missing type instead of duplicating errors
         }
-        if (type.equalsIgnoreCase("PERSON")) {
+        if (type.equals(CustomerType.PERSON)) {
             return cpf != null && !cpf.isBlank();
         }
-        if (type.equalsIgnoreCase("BUSINESS")) {
+        if (type.equals(CustomerType.BUSINESS)) {
             return cnpj != null && !cnpj.isBlank();
         }
         return true; // Let @Pattern on 'type' report invalid values
@@ -67,11 +68,11 @@ public class CustomerRegistRequest {
         this.cnpj = newCnpj;
     }
 
-    public String getType() {
+    public CustomerType getType() {
         return type;
     }
 
-    public void setType(String newType) {
+    public void setType(CustomerType newType) {
         this.type = newType;
     }
 

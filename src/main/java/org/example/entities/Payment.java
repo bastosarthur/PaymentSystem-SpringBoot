@@ -1,6 +1,7 @@
 package org.example.entities;
 
 import jakarta.persistence.*;
+import org.example.enums.PaymentStatus;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
@@ -35,7 +36,7 @@ public class Payment {
 
     @Generated(event = EventType.INSERT)
     @Column(name = "status", nullable = false, length = 20)
-    private String status;
+    private PaymentStatus status;
 
     @Generated(event = EventType.INSERT)
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
@@ -99,11 +100,11 @@ public class Payment {
         newPaymentRequest.setPayment(this);
     }
 
-    public String getStatus() {
+    public PaymentStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String newStatus) {
+    public void setStatus(PaymentStatus newStatus) {
         this.status = newStatus;
     }
 

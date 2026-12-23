@@ -1,6 +1,8 @@
 package org.example.entities;
 
 import jakarta.persistence.*;
+import org.example.enums.PayRequestStatus;
+import org.example.enums.PaymentMethod;
 import org.hibernate.generator.EventType;
 
 import org.hibernate.annotations.Generated;
@@ -22,7 +24,7 @@ public class PaymentRequest {
 
     @Generated(event = EventType.INSERT)
     @Column(name = "status", length = 20, nullable = false)
-    private String status;
+    private PayRequestStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
@@ -46,7 +48,7 @@ public class PaymentRequest {
     private BigDecimal amount;
 
     @Column(name = "payment_method", updatable = false, nullable = false, length = 20)
-    private String paymentMethod;
+    private PaymentMethod paymentMethod;
 
     @Generated(event = EventType.INSERT)
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
@@ -68,12 +70,12 @@ public class PaymentRequest {
     }
 
     public PaymentRequest(Payment payment, Merchant recipient, Customer sender,
-                          BigDecimal amount, String paymentMethod) {
+                          BigDecimal amount, PaymentMethod paymentMethod) {
         this.payment = payment;
         this.recipient = recipient;
         this.sender = sender;
         this.amount = amount;
-        this.paymentMethod = paymentMethod.toUpperCase();
+        this.paymentMethod = paymentMethod;
         this.externalReference = UUID.randomUUID();
     }
 
@@ -89,11 +91,11 @@ public class PaymentRequest {
         this.externalReference = newExternalReference;
     }
 
-    public String getStatus() {
+    public PayRequestStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String newStatus) {
+    public void setStatus(PayRequestStatus newStatus) {
         this.status = newStatus;
     }
 
@@ -137,11 +139,11 @@ public class PaymentRequest {
         this.payment = payment;
     }
 
-    public String getPaymentMethod() {
+    public PaymentMethod getPaymentMethod() {
         return paymentMethod;
     }
 
-    public void setPaymentMethod(String newPaymentMethod) {
+    public void setPaymentMethod(PaymentMethod newPaymentMethod) {
         this.paymentMethod = newPaymentMethod;
     }
 }

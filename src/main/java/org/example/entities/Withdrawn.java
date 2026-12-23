@@ -2,6 +2,8 @@ package org.example.entities;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+
+import org.example.enums.WithdrawStatus;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 import java.time.LocalDateTime;
@@ -20,7 +22,7 @@ public class Withdrawn {
     private UUID externalReference;
 
     @Column(name = "status", nullable = false)
-    private String status;
+    private WithdrawStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "merchant_id", referencedColumnName = "merchant_id",
@@ -42,7 +44,7 @@ public class Withdrawn {
 
     protected Withdrawn() {}
 
-    public Withdrawn(String status, Merchant merchant, Long recipientAccNumber, BigDecimal amount) {
+    public Withdrawn(WithdrawStatus status, Merchant merchant, Long recipientAccNumber, BigDecimal amount) {
         this.status = status;
         this.merchant = merchant;
         this.recipientAccNumber = recipientAccNumber;
@@ -65,11 +67,11 @@ public class Withdrawn {
         this.externalReference = newExternalReference;
     }
 
-    public String getStatus() {
+    public WithdrawStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String newStatus) {
+    public void setStatus(WithdrawStatus newStatus) {
         this.status = newStatus;
     }
 

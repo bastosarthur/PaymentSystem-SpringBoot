@@ -9,13 +9,13 @@ public class MerchantLoginResponse {
     private String name;
     private String email;
     private String phone;
-    private String accountNumber;
+    private Long accountNumber;
     private LocalDateTime createdAt;
 
     protected MerchantLoginResponse() {}
 
     public MerchantLoginResponse(Long merchantId, String cnpj, String name, String email, String phone,
-                            String accountNumber, LocalDateTime createdAt) {
+                                 Long accountNumber, LocalDateTime createdAt) {
         this.merchantId = merchantId;
         this.cnpj = cnpj;
         this.name = name;
@@ -65,11 +65,11 @@ public class MerchantLoginResponse {
         this.phone = newPhone;
     }
 
-    public String getAccountNumber() {
+    public Long getAccountNumber() {
         return accountNumber;
     }
 
-    public void setAccountNumber(String newAccountNumber) {
+    public void setAccountNumber(Long newAccountNumber) {
         this.accountNumber = newAccountNumber;
     }
 

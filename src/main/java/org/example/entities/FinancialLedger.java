@@ -3,6 +3,8 @@ package org.example.entities;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
+import org.example.enums.LedgerType;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
@@ -23,7 +25,7 @@ public class FinancialLedger {
     private Merchant merchant;
 
     @Column(name = "type", updatable = false, nullable = false)
-    private String type;
+    private LedgerType type;
 
     @Column(name = "amount", nullable = false, updatable = false)
     private BigDecimal amount;
@@ -42,7 +44,7 @@ public class FinancialLedger {
 
     protected FinancialLedger() {}
 
-    public FinancialLedger(Long bankTransactionId, Merchant merchant, String type,
+    public FinancialLedger(Long bankTransactionId, Merchant merchant, LedgerType type,
         BigDecimal amount, Payment payment) {
         this.bankTransactionId = bankTransactionId;
         this.merchant = merchant;
@@ -51,7 +53,7 @@ public class FinancialLedger {
         this.payment = payment;
     }
 
-    public FinancialLedger(Long bankTransactionId, Merchant merchant, String type,
+    public FinancialLedger(Long bankTransactionId, Merchant merchant, LedgerType type,
                            BigDecimal amount, Withdrawn withdrawn) {
         this.bankTransactionId = bankTransactionId;
         this.merchant = merchant;
@@ -76,11 +78,11 @@ public class FinancialLedger {
         this.merchant = newMerchant;
     }
 
-    public String getType() {
+    public LedgerType getType() {
         return type;
     }
 
-    public void setType(String newType) {
+    public void setType(LedgerType newType) {
         this.type = newType;
     }
 

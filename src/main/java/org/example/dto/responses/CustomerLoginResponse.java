@@ -1,11 +1,13 @@
 package org.example.dto.responses;
 
+import org.example.enums.CustomerType;
+
 import java.time.LocalDateTime;
 
 public class CustomerLoginResponse {
 
     private Long customerId;
-    private String type;
+    private CustomerType type;
     private String cpf;
     private String cnpj;
     private String name;
@@ -15,10 +17,10 @@ public class CustomerLoginResponse {
 
     protected CustomerLoginResponse() {}
 
-    public CustomerLoginResponse(Long customerId, String type, String name, String email, String phone,
+    public CustomerLoginResponse(Long customerId, CustomerType type, String name, String email, String phone,
                                  LocalDateTime createdAt) {
         this.customerId = customerId;
-        this.type = type.toUpperCase();
+        this.type = type;
         this.name = name;
         this.email = email;
         this.phone = phone;
@@ -33,11 +35,11 @@ public class CustomerLoginResponse {
         this.customerId = newCustomerId;
     }
 
-    public String getType() {
+    public CustomerType getType() {
         return type;
     }
 
-    public void setType(String newType) {
+    public void setType(CustomerType newType) {
         this.type = newType;
     }
 

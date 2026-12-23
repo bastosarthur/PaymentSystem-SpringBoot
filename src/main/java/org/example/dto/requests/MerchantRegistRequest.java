@@ -1,5 +1,7 @@
 package org.example.dto.requests;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import org.example.dto.ValidationPatterns;
 
@@ -21,9 +23,9 @@ public class MerchantRegistRequest {
     @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = ValidationPatterns.INVALID_PHONE_FORMAT_MESSAGE)
     private String phone;
 
-    @NotBlank(message = "Bank account number required.")
-    @Pattern(regexp = ValidationPatterns.ACC_NUMBER_REGEX, message = ValidationPatterns.INVALID_ACCOUNT_FORMAT_MESSAGE)
-    private String accNumber;
+    @NotNull(message = "Bank account number required.")
+    @Min(value = 10000000, message = ValidationPatterns.INVALID_ACCOUNT_FORMAT_MESSAGE)
+    private Long accNumber;
 
     @NotBlank(message = "Password required.")
     @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = ValidationPatterns.INVALID_NEW_PASSWORD_FORMAT_MESSAGE)
@@ -63,11 +65,11 @@ public class MerchantRegistRequest {
         this.phone = newPhone;
     }
 
-    public String getAccNumber() {
+    public Long getAccNumber() {
         return accNumber;
     }
 
-    public void setAccNumber(String newAccNumber) {
+    public void setAccNumber(Long newAccNumber) {
         this.accNumber = newAccNumber;
     }
 

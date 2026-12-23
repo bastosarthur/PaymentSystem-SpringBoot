@@ -1,5 +1,6 @@
 package org.example.services;
 
+import org.example.enums.CustomerType;
 import org.example.repositories.CustomerRepository;
 import org.example.repositories.CustomerCredentialsRepository;
 import org.example.dto.requests.*;
@@ -31,8 +32,8 @@ public class CustomerService {
 
     @Transactional
     public void registerCustomer(CustomerRegistRequest request) {
-        String type = request.getType().toUpperCase();
-        Customer newCustomer = new Customer(type, request.getName(), request.getEmail(), request.getPhone());
+        Customer newCustomer = new Customer(
+                request.getType(), request.getName(), request.getEmail(), request.getPhone());
 
         if (customerRep.existsByEmailIgnoreCase(request.getEmail())) {
             throw new ResourceAlreadyRegisteredException(ErrorMessages.EMAIL_ALREADY_REGISTERED);
@@ -42,12 +43,12 @@ public class CustomerService {
             throw new ResourceAlreadyRegisteredException(ErrorMessages.PHONE_ALREADY_REGISTERED);
         }
 
-        if (type.equals("PERSON")) {
+        if (request.getType().equals(CustomerType.PERSON)) {
             if (customerRep.existsByCpf(request.getCpf())) {
                 throw new ResourceAlreadyRegisteredException(ErrorMessages.CPF_ALREADY_REGISTERED);
             }
             newCustomer.setCpf(request.getCpf());
-        } else if (type.equals("BUSINESS")) {
+        } else if (request.getType().equals(CustomerType.BUSINESS)) {
             if (customerRep.existsByCnpj(request.getCnpj())) {
                 throw new ResourceAlreadyRegisteredException(ErrorMessages.CNPJ_ALREADY_REGISTERED);
             }
@@ -75,7 +76,7 @@ public class CustomerService {
 
         CustomerLoginResponse response = new CustomerLoginResponse(tryCustomer.getCustomerId(), tryCustomer.getType(),
                 tryCustomer.getName(), tryCustomer.getEmail(), tryCustomer.getPhone(), tryCustomer.getCreatedAt());
-        if (tryCustomer.getType().equalsIgnoreCase("PERSON")) {
+        if (tryCustomer.getType().equals(CustomerType.PERSON)) {
             response.setCpf(tryCustomer.getCpf());
             return response;
         }
@@ -99,7 +100,7 @@ public class CustomerService {
         if (request.getName() != null) {
             tryCustomer.setName(request.getName());
         }
-        if ("BUSINESS".equalsIgnoreCase(tryCustomer.getType()) && request.getCnpj() != null) {
+        if (CustomerType.BUSINESS.equals(tryCustomer.getType()) && request.getCnpj() != null) {
             if (request.getCnpj().equals(tryCustomer.getCnpj()) || customerRep.existsByCnpj(request.getCnpj())) {
                 throw new ResourceAlreadyRegisteredException(ErrorMessages.CNPJ_ALREADY_REGISTERED);
             }
