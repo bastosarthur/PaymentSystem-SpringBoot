@@ -124,7 +124,7 @@ public class PaymentService {
         MerchantAccount merchantAcc = merchantAccRep.findByIdForUpdate(payRequest.getRecipient().getMerchantId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.MERCHANT_ACCOUNT_NOT_FOUND));
         if (request.getAmount().compareTo(payRequest.getAmount()) != 0 ||
-                !String.valueOf(request.getRecipientAccNumber()).
+                !request.getRecipientAccNumber().
                         equals(payRequest.getRecipient().getAccountNumber())) {
             throw new BadRequestException("Error: invalid request.");
         }

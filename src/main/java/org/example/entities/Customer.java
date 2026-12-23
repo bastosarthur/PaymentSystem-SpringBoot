@@ -2,6 +2,8 @@ package org.example.entities;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+
+import org.example.enums.CustomerType;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
@@ -15,7 +17,7 @@ public class Customer {
     private Long customerId;
 
     @Column(name = "type", nullable = false, updatable = false)
-    private String type;
+    private CustomerType type;
 
     @Column(name = "name", nullable = false)
     private String name;
@@ -23,7 +25,7 @@ public class Customer {
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 
-    @Column(name = "phone", nullable = false, unique = true)
+    @Column(name = "phone", nullable = false, unique = true, length = 11)
     private String phone;
 
     @Generated(event = EventType.INSERT)
@@ -38,8 +40,8 @@ public class Customer {
 
     protected Customer() {}
 
-    public Customer(String type, String name, String email, String phone) {
-        this.type = type.toUpperCase();
+    public Customer(CustomerType type, String name, String email, String phone) {
+        this.type = type;
         this.name = name;
         this.email = email;
         this.phone = phone;
@@ -69,11 +71,11 @@ public class Customer {
         this.customerId = newId;
     }
 
-    public String getType() {
+    public CustomerType getType() {
         return type;
     }
 
-    public void setType(String newType) {
+    public void setType(CustomerType newType) {
         this.type = newType;
     }
 

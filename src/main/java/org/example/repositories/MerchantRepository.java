@@ -10,7 +10,7 @@ public interface MerchantRepository extends JpaRepository<Merchant, Long> {
 
     boolean existsByCnpj(String cnpj);
     boolean existsByPhone(String phone);
-    boolean existsByAccountNumber(String accountNumber);
+    boolean existsByAccountNumber(Long accountNumber);
     boolean existsByNameIgnoreCase(String name);
     boolean existsByEmailIgnoreCase(String email);
 

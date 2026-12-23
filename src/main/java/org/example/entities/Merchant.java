@@ -23,11 +23,11 @@ public class Merchant {
     @Column(name = "email", length = 100, nullable = false)
     private String email;
 
-    @Column(name = "phone", length = 20, nullable = false)
+    @Column(name = "phone", length = 11, nullable = false)
     private String phone;
 
-    @Column(name = "account_number", length = 20, nullable = false)
-    private String accountNumber;
+    @Column(name = "account_number", nullable = false)
+    private Long accountNumber;
 
     @Generated(event = EventType.INSERT)
     @Column(name = "created_at", updatable = false, insertable = false, nullable = false)
@@ -35,7 +35,7 @@ public class Merchant {
 
     protected Merchant() {}
 
-    public Merchant(String cnpj, String name, String email, String phone, String accountNumber) {
+    public Merchant(String cnpj, String name, String email, String phone, Long accountNumber) {
         this.cnpj = cnpj;
         this.name = name;
         this.email = email;
@@ -83,11 +83,11 @@ public class Merchant {
         this.phone = newPhone;
     }
 
-    public String getAccountNumber() {
+    public Long getAccountNumber() {
         return accountNumber;
     }
 
-    public void setAccountNumber(String newAccountNumber) {
+    public void setAccountNumber(Long newAccountNumber) {
         this.accountNumber = newAccountNumber;
     }
 

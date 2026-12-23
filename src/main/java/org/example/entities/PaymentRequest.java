@@ -6,6 +6,7 @@ import org.hibernate.generator.EventType;
 import org.hibernate.annotations.Generated;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "payment_requests", schema = "payment_system")
@@ -15,6 +16,9 @@ public class PaymentRequest {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "pay_request_id", nullable = false, updatable = false)
     private Long payRequestId;
+
+    @Column(name = "external_reference", unique = true, updatable = false, nullable = false)
+    private UUID externalReference;
 
     @Generated(event = EventType.INSERT)
     @Column(name = "status", length = 20, nullable = false)
@@ -70,10 +74,19 @@ public class PaymentRequest {
         this.sender = sender;
         this.amount = amount;
         this.paymentMethod = paymentMethod.toUpperCase();
+        this.externalReference = UUID.randomUUID();
     }
 
     public Long getPayRequestId() {
         return payRequestId;
+    }
+
+    public UUID getExternalReference() {
+        return externalReference;
+    }
+
+    public void setExternalReference(UUID newExternalReference) {
+        this.externalReference = newExternalReference;
     }
 
     public String getStatus() {

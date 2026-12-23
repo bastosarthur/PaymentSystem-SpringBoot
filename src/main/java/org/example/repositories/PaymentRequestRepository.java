@@ -13,6 +13,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, Long> {
@@ -180,5 +181,9 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM PaymentRequest r WHERE r.payRequestId = :payRequestId")
     Optional<PaymentRequest> findByIdForUpdate(@Param("payRequestId") Long payRequestId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM PaymentRequest r WHERE r.externalReference = :externalReference")
+    Optional<PaymentRequest> findByExternalReferenceForUpdate(@Param("externalReference") UUID externalReference);
 
 }

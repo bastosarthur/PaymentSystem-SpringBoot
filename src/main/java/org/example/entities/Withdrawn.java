@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "withdrawals", schema = "payment_system")
@@ -15,6 +16,9 @@ public class Withdrawn {
     @Column(name = "withdraw_id")
     private Long withdrawnId;
 
+    @Column(name = "external_reference", unique = true, nullable = false, updatable = false)
+    private UUID externalReference;
+
     @Column(name = "status", nullable = false)
     private String status;
 
@@ -24,7 +28,7 @@ public class Withdrawn {
     private Merchant merchant;
 
     @Column(name = "recipient_account", nullable = false, updatable = false)
-    private String recipientAccNumber;
+    private Long recipientAccNumber;
 
     @Column(name = "amount", nullable = false, updatable = false)
     private BigDecimal amount;
@@ -38,7 +42,7 @@ public class Withdrawn {
 
     protected Withdrawn() {}
 
-    public Withdrawn(String status, Merchant merchant, String recipientAccNumber, BigDecimal amount) {
+    public Withdrawn(String status, Merchant merchant, Long recipientAccNumber, BigDecimal amount) {
         this.status = status;
         this.merchant = merchant;
         this.recipientAccNumber = recipientAccNumber;
@@ -51,6 +55,14 @@ public class Withdrawn {
 
     public void setWithdrawnId(Long newWithdrawnId) {
         this.withdrawnId = newWithdrawnId;
+    }
+
+    public UUID getExternalReference() {
+        return externalReference;
+    }
+
+    public void setExternalReference(UUID newExternalReference) {
+        this.externalReference = newExternalReference;
     }
 
     public String getStatus() {
@@ -69,11 +81,11 @@ public class Withdrawn {
         this.merchant = newMerchant;
     }
 
-    public String getAccNumber() {
+    public Long getRecipientAccNumber() {
         return recipientAccNumber;
     }
 
-    public void setAccNumber(String newAccNumber) {
+    public void setRecipientAccNumber(Long newAccNumber) {
         this.recipientAccNumber = newAccNumber;
     }
 
