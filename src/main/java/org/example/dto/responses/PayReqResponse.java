@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import org.example.enums.PayRequestStatus;
+import org.example.enums.PaymentMethod;
 
 @JsonPropertyOrder({
         "paymentId",
@@ -22,11 +24,11 @@ public class PayReqResponse {
 
     private Long paymentId;
     private Long payRequestId;
-    private String status;
+    private PayRequestStatus status;
     private Long merchantId;
     private Long customerId;
     private BigDecimal amount;
-    private String paymentMethod;
+    private PaymentMethod paymentMethod;
     private LocalDateTime createdAt;
     private LocalDateTime expirationDate;
     private LocalDateTime completedAt;
@@ -35,8 +37,8 @@ public class PayReqResponse {
 
     protected PayReqResponse() {}
 
-    public PayReqResponse(Long paymentId, Long payRequestId, String status, Long merchantId,
-                          Long customerId, BigDecimal amount, String paymentMethod, LocalDateTime createdAt,
+    public PayReqResponse(Long paymentId, Long payRequestId, PayRequestStatus status, Long merchantId,
+                          Long customerId, BigDecimal amount, PaymentMethod paymentMethod, LocalDateTime createdAt,
                           LocalDateTime expirationDate) {
         this.paymentId = paymentId;
         this.payRequestId = payRequestId;
@@ -61,11 +63,11 @@ public class PayReqResponse {
         return payRequestId;
     }
 
-    public String getStatus() {
+    public PayRequestStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String newStatus) {
+    public void setStatus(PayRequestStatus newStatus) {
         this.status = newStatus;
     }
 
@@ -93,11 +95,11 @@ public class PayReqResponse {
         this.customerId = newCustomerId;
     }
 
-    public String getPaymentMethod() {
+    public PaymentMethod getPaymentMethod() {
         return paymentMethod;
     }
 
-    public void setPaymentMethod(String newPaymentMethod) {
+    public void setPaymentMethod(PaymentMethod newPaymentMethod) {
         this.paymentMethod = newPaymentMethod;
     }
 

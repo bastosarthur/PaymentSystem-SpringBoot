@@ -2,6 +2,10 @@ package org.example.services;
 
 import org.example.dto.requests.*;
 import org.example.dto.responses.*;
+import org.example.enums.LedgerType;
+import org.example.enums.PayRequestStatus;
+import org.example.enums.PaymentStatus;
+import org.example.enums.WithdrawStatus;
 import org.example.repositories.*;
 import org.example.exceptions.*;
 import org.example.entities.*;
@@ -82,8 +86,8 @@ public class PaymentService {
         Payment payment = paymentRep.findById(request.getPaymentId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.PAYMENT_NOT_FOUND));
 
-        if (payment.getStatus().equalsIgnoreCase("APPROVED") ||
-                payment.getStatus().equalsIgnoreCase("FAILED")) {
+        if (payment.getStatus().equals(PaymentStatus.APPROVED) ||
+                payment.getStatus().equals(PaymentStatus.FAILED)) {
             throw new InvalidPaymentStateException();
         }
         PaymentRequest oldPayRequest = payRequestRep.findSinglePaymentRequest(payment.getPaymentId())
@@ -112,12 +116,12 @@ public class PaymentService {
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.PAYMENT_REQUEST_NOT_FOUND));
         Payment payment = paymentRep.findByIdForUpdate(payRequest.getPayment().getPaymentId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.PAYMENT_NOT_FOUND));
-        if (payRequest.getStatus().equalsIgnoreCase("EXPIRED") ||
-                payRequest.getStatus().equalsIgnoreCase("PAID")) {
+        if (payRequest.getStatus().equals(PayRequestStatus.EXPIRED) ||
+                payRequest.getStatus().equals(PayRequestStatus.PAID)) {
             throw new InvalidPaymentStateException
                     ("Error: can't complete payment for an EXPIRED or PAID payment request.");
         }
-        if (!payment.getStatus().equalsIgnoreCase("PENDING") ||
+        if (!payment.getStatus().equals(PaymentStatus.PENDING) ||
                 payment.getCompletedAt() != null) {
             throw new InvalidPaymentStateException();
         }
@@ -135,21 +139,21 @@ public class PaymentService {
         List<PaymentRequest> payRequestList =
                 payRequestRep.paymentRequestsForSinglePayment(payment.getPaymentId());
         for (PaymentRequest pr : payRequestList) {
-            pr.setStatus("EXPIRED");
+            pr.setStatus(PayRequestStatus.EXPIRED);
         }
-        payRequest.setStatus("PAID");
-        payment.setStatus("APPROVED");
+        payRequest.setStatus(PayRequestStatus.PAID);
+        payment.setStatus(PaymentStatus.APPROVED);
         payment.setCompletedAt(request.getCompletedAt());
 
         merchantAcc.setPendingBalance(merchantAcc.getPendingBalance().subtract(payRequest.getAmount()));
         merchantAcc.setAvailableBalance(merchantAcc.getAvailableBalance().add(payRequest.getAmount()));
         FinancialLedger ledger = new FinancialLedger(
                 request.getBankTransactionId(), payRequest.getRecipient(),
-                "CREDIT", payRequest.getAmount(), payment);
+                LedgerType.CREDIT, payRequest.getAmount(), payment);
         ledgerRep.save(ledger);
 
         PayReqResponse paymentResponse = new PayReqResponse(
-                payment.getPaymentId(), payRequest.getPayRequestId(), payment.getStatus(),
+                payment.getPaymentId(), payRequest.getPayRequestId(), payRequest.getStatus(),
                 payRequest.getRecipient().getMerchantId(), payRequest.getSender().getCustomerId(),
                 payRequest.getAmount(), payRequest.getPaymentMethod(), payRequest.getCreatedAt(),
                 null);
@@ -169,21 +173,21 @@ public class PaymentService {
                 orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.MERCHANT_ACCOUNT_NOT_FOUND));
 
         Withdrawn withdraw = new Withdrawn(
-                "PROCESSING", merchantAcc.getMerchant(),
+                WithdrawStatus.PROCESSING, merchantAcc.getMerchant(),
                 merchantAcc.getMerchant().getAccountNumber(), request.getAmount());
         withdrawnRep.save(withdraw);
 
         if (merchantAcc.getAvailableBalance().compareTo(request.getAmount()) < 0) {
-            withdraw.setStatus("FAILED");
+            withdraw.setStatus(WithdrawStatus.FAILED);
             throw new InsufficientBalanceException();
         }
         merchantAcc.setAvailableBalance(merchantAcc.getAvailableBalance().subtract(withdraw.getAmount()));
-        withdraw.setStatus("APPROVED");
+        withdraw.setStatus(WithdrawStatus.APPROVED);
         withdraw.setCompletedAt(LocalDateTime.now());
         Long bankTransactionId = 100000007L; // SIMULATING FROM BANKING_SYSTEM...
         FinancialLedger ledger = new FinancialLedger(
                 bankTransactionId, merchantAcc.getMerchant(),
-                "DEBIT", request.getAmount(), withdraw);
+                LedgerType.DEBIT, request.getAmount(), withdraw);
         ledgerRep.save(ledger);
          return new WithdrawResponse(
                 withdraw.getWithdrawnId(), bankTransactionId, request.getAmount(),

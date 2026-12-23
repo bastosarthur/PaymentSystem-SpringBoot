@@ -1,6 +1,7 @@
 package org.example.dto.requests;
 
 import jakarta.validation.constraints.*;
+import org.example.enums.PaymentMethod;
 
 public class NewPayReqForExistingPayment {
 
@@ -14,7 +15,7 @@ public class NewPayReqForExistingPayment {
 
     @NotBlank(message = "Payment method is required.")
     @Pattern(regexp = "^(PIX|BOLETO|CREDIT CARD)$", message = "Error: Invalid payment method.")
-    private String paymentMethod;
+    private PaymentMethod paymentMethod;
 
     protected NewPayReqForExistingPayment() {}
 
@@ -34,11 +35,11 @@ public class NewPayReqForExistingPayment {
         this.paymentId = newPaymentId;
     }
 
-    public String getPaymentMethod() {
+    public PaymentMethod getPaymentMethod() {
         return paymentMethod;
     }
 
-    public void setPaymentMethod(String newPaymentMethod) {
+    public void setPaymentMethod(PaymentMethod newPaymentMethod) {
         this.paymentMethod = newPaymentMethod;
     }
 }

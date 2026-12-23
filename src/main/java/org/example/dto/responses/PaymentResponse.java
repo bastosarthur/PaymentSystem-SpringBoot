@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import org.example.enums.PaymentStatus;
 
 @JsonPropertyOrder({
         "paymentId",
@@ -22,7 +23,7 @@ public class PaymentResponse {
     private Long senderId;
     private Long recipientId;
     private BigDecimal amount;
-    private String status;
+    private PaymentStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime completedAt;
     private PayReqResponse payRequest;
@@ -30,7 +31,7 @@ public class PaymentResponse {
     protected PaymentResponse() {}
 
     // For all payment requests for a single payment queries
-    public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, String status,
+    public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, PaymentStatus status,
                            LocalDateTime createdAt, LocalDateTime completedAt, PayReqResponse payRequest) {
         this.paymentId = paymentId;
         this.senderId = senderId;
@@ -43,7 +44,7 @@ public class PaymentResponse {
     }
 
     // For all payment queries (by date, by status...)
-    public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, String status,
+    public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, PaymentStatus status,
                            LocalDateTime createdAt, LocalDateTime completedAt) {
         this.paymentId = paymentId;
         this.senderId = senderId;
@@ -55,7 +56,7 @@ public class PaymentResponse {
     }
 
     // For new payment responses.
-    public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, String status,
+    public PaymentResponse(Long paymentId, Long senderId, Long recipientId, BigDecimal amount, PaymentStatus status,
                            LocalDateTime createdAt, PayReqResponse payRequest) {
         this.paymentId = paymentId;
         this.senderId = senderId;
@@ -106,11 +107,11 @@ public class PaymentResponse {
         this.amount = newAmount;
     }
 
-    public String getStatus() {
+    public PaymentStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String newStatus) {
+    public void setStatus(PaymentStatus newStatus) {
         this.status = newStatus;
     }
 

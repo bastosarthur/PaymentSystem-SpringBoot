@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.DecimalMin;
-
+import org.example.enums.PaymentMethod;
 
 import java.math.BigDecimal;
 
@@ -26,8 +26,8 @@ public class NewPayment {
     private BigDecimal amount;
 
     @NotBlank(message = "Payment method is required.")
-    @Pattern(regexp = "^(PIX|BOLETO|CREDIT CARD)$", message = "Payment method must be PIX, BOLETO or CREDIT CARD.")
-    private String paymentMethod;
+    @Pattern(regexp = "^(PIX|BOLETO|CARD)$", message = "Payment method must be PIX, BOLETO or CARD.")
+    private PaymentMethod paymentMethod;
 
     protected NewPayment() {}
 
@@ -54,11 +54,11 @@ public class NewPayment {
         this.amount = newAmount;
     }
 
-    public String getPaymentMethod() {
+    public PaymentMethod getPaymentMethod() {
         return paymentMethod;
     }
 
-    public void setPaymentMethod(String newPaymentMethod) {
+    public void setPaymentMethod(PaymentMethod newPaymentMethod) {
         this.paymentMethod = newPaymentMethod;
     }
 }

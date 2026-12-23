@@ -1,5 +1,7 @@
 package org.example.dto.responses;
 
+import org.example.enums.WithdrawStatus;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -10,14 +12,14 @@ public class WithdrawResponse {
     private BigDecimal amount;
     private Long merchantId;
     private Long merchantAccNumber;
-    private String status;
+    private WithdrawStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime completedAt;
 
     protected WithdrawResponse() {}
 
     public WithdrawResponse(Long withdrawId, Long bankTransactionId, BigDecimal amount, Long merchantId,
-                            Long merchantAccNumber, String status, LocalDateTime createdAt, LocalDateTime completedAt) {
+                            Long merchantAccNumber, WithdrawStatus status, LocalDateTime createdAt, LocalDateTime completedAt) {
         this.withdrawId = withdrawId;
         this.bankTransactionId = bankTransactionId;
         this.amount = amount;
@@ -68,11 +70,11 @@ public class WithdrawResponse {
         this.merchantAccNumber = newMerchantAccNumber;
     }
 
-    public String getStatus() {
+    public WithdrawStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String newStatus) {
+    public void setStatus(WithdrawStatus newStatus) {
         this.status = newStatus;
     }
 
