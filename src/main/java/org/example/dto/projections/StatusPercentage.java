@@ -1,6 +1,7 @@
 package org.example.dto.projections;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import org.example.enums.PaymentStatus;
 
 @JsonPropertyOrder({
         "status",
@@ -8,6 +9,6 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 })
 
 public interface StatusPercentage {
-    String getStatus();
+    PaymentStatus getStatus();
     Double getPercentage();
 }

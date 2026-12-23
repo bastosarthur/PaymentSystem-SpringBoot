@@ -2,6 +2,7 @@ package org.example.dto.projections;
 import java.math.BigDecimal;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import org.example.enums.PaymentStatus;
 
 @JsonPropertyOrder({
         "status",
@@ -10,6 +11,6 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 public interface StatusAverage {
 
-    String getStatus();
+    PaymentStatus getStatus();
     BigDecimal getAverage();
 }

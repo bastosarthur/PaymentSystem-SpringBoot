@@ -4,6 +4,7 @@ import jakarta.persistence.LockModeType;
 import org.example.dto.projections.PaymentRequestSummary;
 import org.example.dto.projections.StatusPercentage;
 import org.example.entities.PaymentRequest;
+import org.example.enums.PayRequestStatus;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -81,7 +82,7 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
             ORDER BY r.payRequestId DESC
             """)
     List<PaymentRequestSummary> customerPayRequestsByStatus
-            (@Param("customerId") Long customerId, @Param("status") String status);
+            (@Param("customerId") Long customerId, @Param("status") PayRequestStatus status);
 
     @Query("""
             SELECT
@@ -139,7 +140,7 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
             ORDER BY r.payRequestId DESC
             """)
     List<PaymentRequestSummary> merchantPayRequestsByStatus
-            (@Param("merchantId") Long merchantId, @Param("status") String status);
+            (@Param("merchantId") Long merchantId, @Param("status") PayRequestStatus status);
 
 
     @Query("""

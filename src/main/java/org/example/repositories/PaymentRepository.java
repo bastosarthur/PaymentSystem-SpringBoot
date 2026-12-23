@@ -7,6 +7,7 @@ import org.example.dto.projections.StatusPercentage;
 import org.example.dto.projections.StatusSum;
 import org.example.dto.responses.PaymentResponse;
 import org.example.entities.Payment;
+import org.example.enums.PaymentStatus;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -50,7 +51,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             AND p.status = :status
             ORDER BY p.paymentId DESC
             """)
-    List<PaymentSummary> customerPaymentsByStatus(@Param("customerId") Long customerId, @Param("status") String status);
+    List<PaymentSummary> customerPaymentsByStatus
+            (@Param("customerId") Long customerId, @Param("status") PaymentStatus status);
 
     @Query("""
             SELECT
@@ -114,7 +116,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             AND p.status = :status
             ORDER BY p.paymentId DESC
             """)
-    List<PaymentSummary> merchantPaymentsByStatus(@Param("merchantId") Long merchantId, @Param("status") String status);
+    List<PaymentSummary> merchantPaymentsByStatus
+            (@Param("merchantId") Long merchantId, @Param("status") PaymentStatus status);
 
     // COALESCE() deals with a possible nullPointerException and return 0, if there are no r.amount registered.
     @Query(value = """

@@ -3,6 +3,8 @@ package org.example.services;
 import org.example.dto.projections.*;
 import org.example.dto.responses.PayReqResponse;
 import org.example.dto.responses.PaymentResponse;
+import org.example.enums.PayRequestStatus;
+import org.example.enums.PaymentStatus;
 import org.example.repositories.*;
 import org.example.exceptions.*;
 import org.springframework.stereotype.Service;
@@ -73,12 +75,12 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentSummary> customerPaymentsByStatus(Long customerId, String status) {
+    public List<PaymentSummary> customerPaymentsByStatus(Long customerId, PaymentStatus status) {
 
         if (!customerRep.existsById(customerId)) {
             throw new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND);
         }
-        return paymentRep.customerPaymentsByStatus(customerId, status.toUpperCase());
+        return paymentRep.customerPaymentsByStatus(customerId, status);
     }
 
     @Transactional(readOnly = true)
@@ -91,12 +93,12 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentRequestSummary> customerPayRequestsByStatus(Long customerId, String status) {
+    public List<PaymentRequestSummary> customerPayRequestsByStatus(Long customerId, PayRequestStatus status) {
 
         if (!customerRep.existsById(customerId)) {
             throw new ResourceNotFoundException(ErrorMessages.CUSTOMER_NOT_FOUND);
         }
-        return payRequestRep.customerPayRequestsByStatus(customerId, status.toUpperCase());
+        return payRequestRep.customerPayRequestsByStatus(customerId, status);
     }
 
     @Transactional(readOnly = true)
@@ -127,12 +129,12 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentSummary> merchantPaymentsByStatus(Long merchantId, String status) {
+    public List<PaymentSummary> merchantPaymentsByStatus(Long merchantId, PaymentStatus status) {
 
         if (!merchantRep.existsById(merchantId)) {
             throw new ResourceNotFoundException(ErrorMessages.MERCHANT_NOT_FOUND);
         }
-        return paymentRep.merchantPaymentsByStatus(merchantId, status.toUpperCase());
+        return paymentRep.merchantPaymentsByStatus(merchantId, status);
     }
 
     @Transactional(readOnly = true)
@@ -145,12 +147,12 @@ public class PaymentQueryService {
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentRequestSummary> merchantPayRequestsByStatus(Long merchantId, String status) {
+    public List<PaymentRequestSummary> merchantPayRequestsByStatus(Long merchantId, PayRequestStatus status) {
 
         if (!merchantRep.existsById(merchantId)) {
             throw new ResourceNotFoundException(ErrorMessages.MERCHANT_NOT_FOUND);
         }
-        return payRequestRep.merchantPayRequestsByStatus(merchantId, status.toUpperCase());
+        return payRequestRep.merchantPayRequestsByStatus(merchantId, status);
     }
 
     @Transactional(readOnly = true)
