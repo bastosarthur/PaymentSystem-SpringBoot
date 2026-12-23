@@ -2,10 +2,6 @@ CREATE DATABASE payment_system;
 CREATE SCHEMA IF NOT EXISTS payment_system;
 SET search_path TO payment_system;
 
--- =========================================================
--- ENUM TYPES
--- =========================================================
-
 CREATE TYPE payment_system.customer_type AS ENUM (
     'PERSON',
     'BUSINESS'
@@ -43,10 +39,6 @@ CREATE TYPE payment_system.ledger_type AS ENUM (
     'DEBIT'
     );
 
--- =========================================================
--- TABLES
--- =========================================================
-
 CREATE TABLE payment_system.customers
 (
     customer_id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 10000)
@@ -66,7 +58,6 @@ CREATE TABLE payment_system.customers
         CONSTRAINT unique_customer_cnpj UNIQUE
         CONSTRAINT valid_customer_cnpj_len CHECK (cnpj IS NULL OR char_length(cnpj) = 14),
 
-    -- Strict document exclusivity by customer type
     CONSTRAINT valid_customer_document CHECK (
         (type = 'PERSON'   AND cpf IS NOT NULL AND cnpj IS NULL) OR
         (type = 'BUSINESS' AND cnpj IS NOT NULL AND cpf IS NULL)
@@ -139,7 +130,6 @@ CREATE TABLE payment_system.payments
     created_at   TIMESTAMP                     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at TIMESTAMP,
 
-    -- PENDING must not have completed_at; final states (APPROVED/FAILED) must have it
     CONSTRAINT valid_payment_completion CHECK (
         (status = 'PENDING' AND completed_at IS NULL) OR
         (status IN ('APPROVED', 'FAILED') AND completed_at IS NOT NULL)
@@ -191,7 +181,6 @@ CREATE TABLE payment_system.withdrawals
     created_at        TIMESTAMP                      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at      TIMESTAMP,
 
-    -- PROCESSING has no completed_at; APPROVED requires completed_at
     CONSTRAINT valid_withdraw_completion CHECK (
         (status = 'PROCESSING' AND completed_at IS NULL) OR
         (status = 'APPROVED'   AND completed_at IS NOT NULL) OR
@@ -218,7 +207,6 @@ CREATE TABLE payment_system.financial_ledger
         CONSTRAINT fk_ledger_withdraw REFERENCES payment_system.withdrawals (withdraw_id),
     created_at          TIMESTAMP                  NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    -- CREDIT must reference only a payment; DEBIT must reference only a withdrawal
     CONSTRAINT valid_transaction_source CHECK (
         (type = 'CREDIT' AND payment_id IS NOT NULL AND withdraw_id IS NULL) OR
         (type = 'DEBIT'  AND payment_id IS NULL     AND withdraw_id IS NOT NULL)
